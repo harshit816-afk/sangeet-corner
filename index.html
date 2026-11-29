@@ -301,6 +301,8 @@ SG.forEach(g=>{if(STORY.has(g.slug))g.story=g.slug+'.html'});
 const ALL=[];
 SG.forEach((g,si)=>{g.si=si;(g.sets||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,jb:1,t:x[0],id:x[1],alt:x[2]||'',n:x[3]||0}));
  (g.songs||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,t:x[0],film:x[1],y:x[2],w:x[3],id:x[4],alt:x[5]||''}))});
+/* the shop's opening song: plays first whenever the radio opens without a singer link */
+ALL.unshift({si:-2,e:'',anthem:1,singer:'Young AJ & Soundverse',t:'Chai Ki Tapri',film:"India's Got Latent",y:2026,w:'',id:'cnzgi95gyqs',alt:'agCbezUAkz4,RmGNV1eTRwg'});
 ALL.forEach((t,i)=>{t.i=i;t.alts=t.alt.split(',').filter(Boolean)});
 const url=t=>'https://www.youtube.com/watch?v='+t.id;
 const $=id=>document.getElementById(id);
@@ -432,7 +434,7 @@ window.SC={SG,ALL,st,ERAS,$,on:(n,f)=>{(BUS[n]=BUS[n]||[]).push(f)},emit,
 setStation(st.station,false);wall('');
 function fromHash(){const g=SG.find(x=>'#'+x.slug===location.hash);if(!g)return false;if(st.station!=='all'&&g.e!==st.station)setStation('all');const f=items(g.si)[0];shelf(g.si);st.idx=f.i;show();return true}
 let last='';try{last=localStorage.getItem('sc-last')||''}catch(e){}
-if(!fromHash()){const l=ALL.find(t=>t.id===last);st.idx=(l&&(st.station==='all'||l.e===st.station))?l.i:(st.station==='all'?items(7)[0]:queue()[0]).i;shelf(ALL[st.idx].si);show()}
+if(!fromHash()){st.idx=0;shelf(7);show()}
 addEventListener('hashchange',()=>{if(fromHash()&&st.ready&&!st.link)load(st.idx,true)});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,button,a'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 }

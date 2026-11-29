@@ -48,7 +48,7 @@
  function ymd(d){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),g=k=>p.find(x=>x.type===k).value;return g('year')+'-'+g('month')+'-'+g('day')}
   catch(e){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}}
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
- const pool=all=>(all||(SC&&SC.ALL)||[]).filter(t=>!t.jb&&t.id);
+ const pool=all=>(all||(SC&&SC.ALL)||[]).filter(t=>!t.jb&&!t.anthem&&t.id);
  const base=(list,day)=>hash(day)%list.length;
  function pickDays(list,today,yest){if(!list.length)return null;
   let k=base(list,today);const ys=list[base(list,yest)].singer;
