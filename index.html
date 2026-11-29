@@ -115,7 +115,8 @@ a.rainbtn{text-decoration:none}
 .vol{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream);flex:1;min-width:120px}
 .vol input{flex:1;accent-color:var(--gold)}
 .stories{background:#1d070c}
-.story-card{display:flex;align-items:center;gap:14px;max-width:640px;padding:14px 16px;border-radius:12px;background:linear-gradient(#f7e8c6,#e9d3a2);color:#3a1608;text-decoration:none;box-shadow:inset 0 0 0 3px #3e1d0d}
+.storygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;max-width:1240px}
+.story-card{display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:12px;background:linear-gradient(#f7e8c6,#e9d3a2);color:#3a1608;text-decoration:none;box-shadow:inset 0 0 0 3px #3e1d0d}
 .story-card b{display:block;font-size:18px;line-height:1.2}.story-card small{color:#6b3a1f;font-size:14px}
 .story-card .go{margin-left:auto;font-weight:800;white-space:nowrap}
 .story-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -202,8 +203,8 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
 
 <section class="band stories">
   <h2 class="h2">Stories from the shop</h2>
-  <a class="story-card" href="kishore-kumar.html"><span class="reel"></span><span><b>The story of Kishore Kumar</b><small>From Khandwa to Aradhana, plus ten songs to start with</small></span><span class="go">Read →</span></a>
-  <p class="lede" style="margin-top:12px">More singer stories are on the way.</p>
+  <p class="lede">Liner notes for every voice on the wall: where they came from, the turning points, and ten songs to start with.</p>
+  <div class="storygrid" id="storyGrid"></div>
 </section>
 
 <section class="band about">
@@ -278,7 +279,10 @@ const SG=[
  {n:'Shaan',b:'Cheerful pop and romance, from Musu Musu Hasi to Chand Sifarish.',hi:'शान',e:'m',sets:[['Hits of Shaan','OVtiNW59a5c','5UsWxQL8od4']]},
  {n:'Arijit Singh',b:'The defining romantic voice of the 2010s.',hi:'अरिजीत सिंह',e:'m',sets:[['Ultimate love songs','EiiyYkae33k','azLM_fUe5YA']]}];
 const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-SG.forEach(g=>g.slug=slug(g.n));SG.find(g=>g.n==='Kishore Kumar').story='kishore-kumar.html';
+SG.forEach(g=>g.slug=slug(g.n));
+/* singers with a story page (file = slug + .html) */
+const STORY=new Set(['abhijeet','alka-yagnik','arijit-singh','asha-bhosle','geeta-dutt','hariharan','hemant-kumar','jagjit-singh','kavita-krishnamurthy','kishore-kumar','kk','kumar-sanu','lata-mangeshkar','manna-dey','mohammed-rafi','mukesh','pankaj-udhas','r-d-burman','sadhana-sargam','shaan','shreya-ghoshal','sonu-nigam','sukhwinder-singh','sunidhi-chauhan','talat-mahmood','udit-narayan']);
+SG.forEach(g=>{if(STORY.has(g.slug))g.story=g.slug+'.html'});
 const ALL=[];
 SG.forEach((g,si)=>{g.si=si;(g.sets||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,jb:1,t:x[0],id:x[1],alt:x[2]||'',n:x[3]||0}));
  (g.songs||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,t:x[0],film:x[1],y:x[2],w:x[3],id:x[4],alt:x[5]||''}))});
@@ -325,6 +329,7 @@ function shelf(si){st.sel=si;const g=si<0?{n:'My mixtape',hi:'मेरी क�
 function mark(){document.querySelectorAll('.trk').forEach(a=>a.classList.toggle('on',+a.dataset.i===st.idx));
  document.querySelectorAll('.cas').forEach(c=>c.classList.toggle('on',+c.dataset.si===(st.sel<0?-1:ALL[st.idx].si)))}
 $('q').addEventListener('input',e=>wall(e.target.value));
+$('storyGrid').innerHTML=SG.filter(g=>g.story).map(g=>`<a class="story-card" href="${g.story}"><span class="reel"></span><span><b>${g.n}</b><small>${g.hi}</small></span><span class="go">Read →</span></a>`).join('');
 function show(){const t=ALL[st.idx];$('nowT').textContent=t.jb?t.singer+' · '+t.t:t.t+' · '+t.film;$('nowS').textContent=t.jb?'Non-stop set'+(t.n?' · '+t.n+' songs':'')+' · use +4m to skip ahead':t.singer+(t.w?' '+t.w:'')+' · '+t.y;
  if(t.si!==st.sel&&!(st.sel<0&&fav.includes(t.id)))shelf(t.si);
  $('favNow').setAttribute('aria-pressed',fav.includes(t.id));try{localStorage.setItem('sc-last',t.id)}catch(e){}
