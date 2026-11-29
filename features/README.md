@@ -18,7 +18,7 @@ Fonts: `"Yatra One"` for display, `Mukta` for text. Cream cassette cards use `li
 
 ## Slots (empty containers you may fill)
 
-`#sotd` under the radio · `#moods` under the radio · `#chapters` inside the singer shelf, under the bio · `#lang` at the start of the header buttons · `#support` just above the footer.
+`#onthisday`, `#sotd`, `#moods`, `#duets`, `#composers` under the radio (in that order) · `#moods` under the radio · `#chapters` inside the singer shelf, under the bio · `#lang` at the start of the header buttons · `#support` just above the footer.
 
 ## API
 

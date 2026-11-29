@@ -193,8 +193,11 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
   <div class="tv"><div class="tape"><span></span><span></span></div><div class="screen" id="screen"><div id="yt"></div></div><div class="cap">Now spinning</div></div>
 </div>
 <p class="note" id="mode">Playing official label uploads through YouTube.</p>
+<div id="onthisday"></div>
 <div id="sotd"></div>
 <div id="moods"></div>
+<div id="duets"></div>
+<div id="composers"></div>
 
 <section class="band shelf" id="shelfBand">
   <div class="shelfhead"><h2 class="h2" id="shelfT">Kishore Kumar</h2><span id="shelfS"></span></div>
@@ -440,8 +443,14 @@ document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,butt
 <script src="data/tracklists-c.js"></script>
 <script src="data/tracklists-d.js"></script>
 <script src="data/moods.js"></script>
+<script src="data/duets.js"></script>
+<script src="data/composers.js"></script>
+<script src="data/onthisday.js"></script>
 <script src="features/tracklist.js"></script>
 <script src="features/moods.js"></script>
+<script src="features/duets.js"></script>
+<script src="features/composers.js"></script>
+<script src="features/onthisday.js"></script>
 <script src="features/sotd.js"></script>
 <script src="features/mediasession.js"></script>
 <script src="features/pwa.js"></script>
