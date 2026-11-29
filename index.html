@@ -9,6 +9,13 @@
 <meta property="og:description" content="A night-time cassette shop radio with classic Hindi songs from the 50s to today. Rain mood included.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#24090f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta property="og:image" content="https://sangeet-corner.netlify.app/og/index.png">
+<meta property="og:url" content="https://sangeet-corner.netlify.app/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sangeet-corner.netlify.app/">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -132,7 +139,7 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
 <body>
 <header>
   <div class="brand">संगीत कॉर्नर <small>Sangeet Corner · classic Hindi playback radio</small></div>
-  <div class="hbtns"><a class="rainbtn" id="wa" href="https://wa.me/?text=Sun%20lo%20yaar%3A%20classic%20Hindi%20songs%20radio%20%F0%9F%93%BB%20" target="_blank" rel="noopener">Share on WhatsApp</a><button class="rainbtn" id="copy">Copy link</button><button class="rainbtn" id="rain" aria-pressed="false">☔ Rain mood: <b id="rainTxt">off</b></button></div>
+  <div class="hbtns"><span id="lang"></span><a class="rainbtn" id="wa" href="https://wa.me/?text=Sun%20lo%20yaar%3A%20classic%20Hindi%20songs%20radio%20%F0%9F%93%BB%20" target="_blank" rel="noopener">Share on WhatsApp</a><button class="rainbtn" id="copy">Copy link</button><button class="rainbtn" id="rain" aria-pressed="false">☔ Rain mood: <b id="rainTxt">off</b></button></div>
 </header>
 
 <div class="scene" id="scene">
@@ -185,10 +192,13 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
   <div class="tv"><div class="tape"><span></span><span></span></div><div class="screen" id="screen"><div id="yt"></div></div><div class="cap">Now spinning</div></div>
 </div>
 <p class="note" id="mode">Playing official label uploads through YouTube.</p>
+<div id="sotd"></div>
+<div id="moods"></div>
 
 <section class="band shelf" id="shelfBand">
   <div class="shelfhead"><h2 class="h2" id="shelfT">Kishore Kumar</h2><span id="shelfS"></span></div>
   <p class="bio"><span id="shelfB"></span> <a id="story" href="#" hidden>Read the story →</a></p>
+  <div id="chapters"></div>
   <ul class="list" id="shelf"></ul>
 </section>
 
@@ -213,6 +223,7 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
   <div><h3>No account, no ads from us</h3><p>Nothing to sign up for. Your last era on the dial is remembered on this device only.</p></div>
 </section>
 
+<div id="support"></div>
 <footer>Recordings belong to their labels (Saregama, Sony Music, T-Series, Tips, YRF, Universal, Zee Music, Times Music, Ishtar) and play through YouTube. This page hosts no audio.</footer>
 
 <script>
@@ -301,12 +312,14 @@ try{const v=localStorage.getItem('sc-era');if(ERAS.some(x=>x[0]===v))st.station=
  $('lights').innerHTML=l;}
 
 {const w=$('wa');w.dataset.base=w.getAttribute('href')}
+/* plug-in bus: feature scripts in /features listen with SC.on(name,fn) */
+const BUS={};function emit(n,a){(BUS[n]||[]).forEach(f=>{try{f(a)}catch(e){console.error('[SC]',n,e)}})}
 /* era dial */
 const pos=i=>8+i*84/(ERAS.length-1);
 $('stations').innerHTML=ERAS.map(x=>`<button class="st" data-k="${x[0]}" aria-pressed="false">${x[1]}</button>`).join('');
 $('dial').insertAdjacentHTML('beforeend',ERAS.map((x,i)=>`<span class="lab" style="left:${pos(i)}%">${x[1]}</span>`).join(''));
-const queue=()=>st.station==='all'?ALL:ALL.filter(t=>t.e===st.station);
-function setStation(k,auto){st.station=k;try{localStorage.setItem('sc-era',k)}catch(e){}
+const queue=()=>st.custom?st.custom:st.station==='all'?ALL:ALL.filter(t=>t.e===st.station);
+function setStation(k,auto){st.station=k;st.custom=null;st.customName='';try{localStorage.setItem('sc-era',k)}catch(e){}
  $('needle').style.left=pos(ERAS.findIndex(x=>x[0]===k))+'%';
  document.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
  if(auto){const q=queue();if(!q.includes(ALL[st.idx]))load(q[0].i,st.playing)}}
@@ -321,20 +334,20 @@ function wall(f){f=(f||'').toLowerCase().trim();
  $('wall').innerHTML=ERAS.slice(1).map(([k,l])=>{const gs=SG.filter(g=>g.e===k&&(!f||g.n.toLowerCase().includes(f)||g.hi.includes(f)));
   return gs.length?`<h3 class="era">${l}</h3><div class="wall">${gs.map(g=>`<button class="cas" data-si="${g.si}"><span class="reel"></span><span><b>${g.n}</b><small>${g.hi}</small></span></button>`).join('')}</div>`:''}).join('')||'<p class="lede">No singer by that name on the wall yet.</p>';
  if(!f)$('wall').insertAdjacentHTML('afterbegin',`<div class="wall"><button class="cas mix" data-si="-1"><span class="reel"></span><span><b>My mixtape</b><small>Your saved songs</small></span></button></div>`);
- mark()}
-function shelf(si){st.sel=si;const g=si<0?{n:'My mixtape',hi:'मेरी कैसेट',b:fav.length?'Your saved songs and sets. Stored on this device only.':'Tap the heart on any song or set to add it here.'}:SG[si];$('shelfT').textContent=g.n;$('shelfS').textContent=g.hi;$('shelfB').textContent=g.b||'';$('story').hidden=!g.story;if(g.story)$('story').href=g.story;
+ mark();emit('wall')}
+function shelf(si){if(si>=0&&!SG[si])return;st.sel=si;const g=si<0?{n:'My mixtape',hi:'मेरी कैसेट',b:fav.length?'Your saved songs and sets. Stored on this device only.':'Tap the heart on any song or set to add it here.'}:SG[si];$('shelfT').textContent=g.n;$('shelfS').textContent=g.hi;$('shelfB').textContent=g.b||'';$('story').hidden=!g.story;if(g.story)$('story').href=g.story;
  if(si>=0&&location.hash!=='#'+g.slug)try{history.replaceState(null,'','#'+g.slug)}catch(e){}
  {const w=$('wa');w.href=w.dataset.base+encodeURIComponent(location.href)}
- $('shelf').innerHTML=(si<0?favItems():items(si)).map((t,n)=>`<li><a class="trk" data-i="${t.i}" href="#"><span class="n">${t.jb?'∞':'♪'}</span><span><b>${t.t}</b><small>${t.jb?'Non-stop set'+(t.n?' · '+t.n+' songs':''):t.film+' · '+t.y+(t.w?' · '+t.w:'')}</small></span></a><button class="fav" data-f="${t.i}" aria-label="Save to my mixtape" aria-pressed="${fav.includes(t.id)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button></li>`).join('');mark()}
+ $('shelf').innerHTML=(si<0?favItems():items(si)).map((t,n)=>`<li><a class="trk" data-i="${t.i}" href="#"><span class="n">${t.jb?'∞':'♪'}</span><span><b>${t.t}</b><small>${t.jb?'Non-stop set'+(t.n?' · '+t.n+' songs':''):t.film+' · '+t.y+(t.w?' · '+t.w:'')}</small></span></a><button class="fav" data-f="${t.i}" aria-label="Save to my mixtape" aria-pressed="${fav.includes(t.id)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button></li>`).join('');mark();emit('shelf',si)}
 function mark(){document.querySelectorAll('.trk').forEach(a=>a.classList.toggle('on',+a.dataset.i===st.idx));
  document.querySelectorAll('.cas').forEach(c=>c.classList.toggle('on',+c.dataset.si===(st.sel<0?-1:ALL[st.idx].si)))}
 $('q').addEventListener('input',e=>wall(e.target.value));
 $('storyGrid').innerHTML=SG.filter(g=>g.story).map(g=>`<a class="story-card" href="${g.story}"><span class="reel"></span><span><b>${g.n}</b><small>${g.hi}</small></span><span class="go">Read →</span></a>`).join('');
 function show(){const t=ALL[st.idx];$('nowT').textContent=t.jb?t.singer+' · '+t.t:t.t+' · '+t.film;$('nowS').textContent=t.jb?'Non-stop set'+(t.n?' · '+t.n+' songs':'')+' · use +4m to skip ahead':t.singer+(t.w?' '+t.w:'')+' · '+t.y;
- if(t.si!==st.sel&&!(st.sel<0&&fav.includes(t.id)))shelf(t.si);
+ if(t.si>=0&&t.si!==st.sel&&!(st.sel<0&&fav.includes(t.id)))shelf(t.si);
  $('favNow').setAttribute('aria-pressed',fav.includes(t.id));try{localStorage.setItem('sc-last',t.id)}catch(e){}
  const p=$('play');p.href=url(t);p.textContent=st.playing?'⏸':'▶';p.setAttribute('aria-label',st.playing?'Pause':'Play');document.body.classList.toggle('playing',st.playing);
- mark()}
+ mark();emit('track',t)}
 function load(i,play){st.idx=i;st.tried=0;show();if(st.link||!st.ready)return;
  const t=ALL[i];play?st.yt.loadVideoById(t.id):st.yt.cueVideoById(t.id)}
 function step(d){const q=queue();let n;
@@ -360,16 +373,16 @@ $('seek').addEventListener('input',e=>{if(st.ready&&!st.link){const d=st.yt.getD
 const fmt=s=>{s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
 
 /* when the player can't run on this page, say so instead of leaving the page */
-function blocked(){$('nowS').textContent='This page is blocking the player. Open it from a web host to listen here.'}
+function blocked(){emit('blocked');$('nowS').textContent='This page is blocking the player. Open it from a web host to listen here.'}
 function linkMode(e){if(st.ready||(!e&&window.YT&&window.YT.Player))return;st.link=true;
  $('screen').innerHTML='<p>The cassette player can\'t run on this page.</p>';
  $('mode').textContent='Songs play right here once this page is on a web host (GitHub Pages, Netlify). Previews and files opened from your phone block the player.';
  $('seek').disabled=true;show()}
 window.onYouTubeIframeAPIReady=()=>{
  st.yt=new YT.Player('yt',{width:256,height:200,videoId:ALL[st.idx].id,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,iv_load_policy:3},
-  events:{onReady:()=>{st.ready=true;$('mode').textContent='Playing official label uploads through YouTube.';
+  events:{onReady:()=>{st.ready=true;$('mode').textContent='Playing official label uploads through YouTube.';emit('ready');
     setInterval(()=>{if(!st.yt.getDuration)return;const d=st.yt.getDuration()||0,c=st.yt.getCurrentTime()||0;$('cur').textContent=fmt(c);$('dur').textContent=fmt(d);if(d)$('seek').value=c/d*100},500)},
-   onStateChange:e=>{if(e.data===1){st.playing=true;st.errs=0}if(e.data===2)st.playing=false;if(e.data===0){step(1);return}show()},
+   onStateChange:e=>{if(e.data===1){st.playing=true;st.errs=0}if(e.data===2)st.playing=false;emit('state',e.data);if(e.data===0){step(1);return}show()},
    onError:()=>{const t=ALL[st.idx];if(st.tried<t.alts.length){st.yt.loadVideoById(t.alts[st.tried++]);return}st.errs=(st.errs||0)+1;if(st.errs>=3){st.yt.stopVideo();st.ready=false;linkMode(1);blocked();return}$('mode').textContent='Skipped '+t.singer+' · '+t.t+': the label does not allow it to play outside YouTube.';step(1)}}})};
 {const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=linkMode;document.head.appendChild(sc);setTimeout(()=>linkMode(),9000)}
 
@@ -393,6 +406,16 @@ $('rain').addEventListener('click',()=>{const on=$('rain').getAttribute('aria-pr
    thT=setTimeout(thunder,4000)}catch(e){}}
  else{cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);clearTimeout(thT);try{rainG.gain.setTargetAtTime(0,ac.currentTime,.3);const s=rainG.src;setTimeout(()=>s.stop(),1500)}catch(e){}}});
 
+
+/* public API for feature scripts (see features/README.md) */
+window.SC={SG,ALL,st,ERAS,$,on:(n,f)=>{(BUS[n]=BUS[n]||[]).push(f)},emit,
+ load,step,show,shelf,items,queue,setStation,url,
+ add(o){const t=Object.assign({si:-2,e:'',singer:'',t:'',film:'',y:'',w:'',alt:''},o);const g=SG.find(x=>x.n===t.singer);if(g&&t.si===-2){t.si=g.si;t.e=t.e||g.e}t.i=ALL.length;t.alts=(t.alt||'').split(',').filter(Boolean);ALL.push(t);return t},
+ setQueue(list,name){st.custom=list&&list.length?list:null;st.customName=st.custom?name||'':'';document.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',!st.custom&&b.dataset.k===st.station));$('mode').textContent=st.custom?'Now on: '+st.customName:'Playing official label uploads through YouTube.';emit('queue',st.custom)},
+ play(i){if(st.link){st.idx=i;show();blocked()}else load(i,true)},
+ seek(sec){if(st.ready&&!st.link)st.yt.seekTo(sec,true)},
+ time(){return st.ready&&!st.link&&st.yt.getCurrentTime?st.yt.getCurrentTime():0},
+ isLink:()=>st.link};
 setStation(st.station,false);wall('');
 function fromHash(){const g=SG.find(x=>'#'+x.slug===location.hash);if(!g)return false;if(st.station!=='all'&&g.e!==st.station)setStation('all');const f=items(g.si)[0];shelf(g.si);st.idx=f.i;show();return true}
 let last='';try{last=localStorage.getItem('sc-last')||''}catch(e){}
@@ -401,5 +424,18 @@ addEventListener('hashchange',()=>{if(fromHash()&&st.ready&&!st.link)load(st.idx
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,button,a'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
 }
 </script>
+<!-- feature plug-ins: data first, then features. A missing file is harmless. -->
+<script src="data/tracklists-a.js"></script>
+<script src="data/tracklists-b.js"></script>
+<script src="data/moods.js"></script>
+<script src="features/tracklist.js"></script>
+<script src="features/moods.js"></script>
+<script src="features/sotd.js"></script>
+<script src="features/mediasession.js"></script>
+<script src="features/pwa.js"></script>
+<script src="features/i18n.js"></script>
+<script src="features/daynight.js"></script>
+<script src="features/emblems.js"></script>
+<script src="features/support.js"></script>
 </body>
 </html>
