@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Video check · Sangeet Corner</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#24090f;--bg2:#33101a;--ink:#fbeedd;--soft:#d9b9a8;--gold:#ffb627;--pink:#ff3d7f;--cream:#f7e8c6;--wood:#6e3a1f;--line:#5a2230}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip;padding:16px max(5vw,16px) 40px}
+h1{font-family:"Yatra One",serif;color:var(--gold);font-weight:400;font-size:28px;margin:0 0 4px}
+p{color:var(--soft);margin:0 0 14px;max-width:70ch}
+a{color:inherit}
+button{font:inherit;color:inherit;min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);cursor:pointer}
+button.go{background:var(--gold);color:#3a1608;border-color:var(--gold);font-weight:800}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+label{display:flex;align-items:center;gap:8px;min-height:44px;color:var(--soft)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold)}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start;margin:0 0 16px}
+.player{width:200px;height:200px;background:#1a060b;border-radius:8px;overflow:hidden;box-shadow:inset 0 0 0 3px #3e1d0d;flex:none}
+.player iframe{width:200px;height:200px;display:block}
+.sum{background:linear-gradient(#f7e8c6,#e9d3a2);box-shadow:inset 0 0 0 3px #3e1d0d;color:#3a1608;border-radius:10px;padding:12px 16px;flex:1 1 240px}
+.sum b{font-family:"Yatra One",serif;font-weight:400;font-size:20px}
+.sum div{font-size:15px}
+#status{font-weight:600}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--bg2);color:var(--gold);position:sticky;top:0}
+td.id{font-family:ui-monospace,monospace;font-size:14px;white-space:nowrap}
+td small{color:var(--soft)}
+.ok{color:#8fe39a}.bad{color:var(--pink);font-weight:600}.wait{color:var(--soft)}.run{color:var(--gold)}
+textarea{width:100%;min-height:120px;font:14px ui-monospace,monospace;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:8px;margin-top:10px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Video check</h1>
+<p>Maintenance page. Tests every playable YouTube id on the radio (main ids and fallbacks), one at a time, in a small visible player. Data is read live from <a href="./">index.html</a> and <code>data/moods.js</code>.</p>
+<div class="bar">
+  <button class="go" id="start" disabled>Start</button>
+  <button id="stop" disabled>Stop</button>
+  <button id="copyBad" disabled>Copy failing ids</button>
+  <label><input type="checkbox" id="strict"> Strict: briefly play muted (catches blocks that only show on playback)</label>
+</div>
+<div class="top">
+  <div class="player"><div id="yt"></div></div>
+  <div class="sum" aria-live="polite">
+    <b>Summary</b>
+    <div id="status">Loading data…</div>
+    <div id="counts"></div>
+  </div>
+</div>
+<div class="wrap"><table>
+  <thead><tr><th>#</th><th>Singer</th><th>Title</th><th>Id</th><th>Result</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table></div>
+<div id="fallback"></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const TIMEOUT=12000;
+const tests=[];      // {singer,title,id,role,tr,res}
+let running=false,cur=-1,player=null,timer=0,apiReady=null;
+
+function setStatus(s){$('status').textContent=s}
+
+/* 1. read SG from index.html without duplicating it */
+async function loadData(){
+  const html=await (await fetch('index.html',{cache:'no-store'})).text();
+  const m=html.match(/const SG=(\[[\s\S]*?\]);\s*\r?\n[\s\S]*?const ALL/);
+  if(!m)throw new Error('Could not find "const SG=[ … ];" before "const ALL" in index.html');
+  const SG=new Function('return '+m[1])();
+  const ALL=[];
+  SG.forEach((g,si)=>{g.si=si;
+    (g.sets||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,jb:1,t:x[0],id:x[1],alt:x[2]||''}));
+    (g.songs||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,t:x[0],film:x[1],y:x[2],w:x[3],id:x[4],alt:x[5]||''}))});
+  /* minimal stand-in for window.SC so data files that call SC.add() can run here */
+  const BUS={};
+  window.SC={SG,ALL,st:{idx:0,playing:false,ready:false,link:true},$,
+    on:(n,f)=>{(BUS[n]=BUS[n]||[]).push(f)},emit(){},
+    add(o){const t=Object.assign({si:-2,e:'',singer:'',t:'',film:'',y:'',w:'',alt:''},o);const g=SG.find(x=>x.n===t.singer);if(g&&t.si===-2){t.si=g.si;t.e=t.e||g.e}t.i=ALL.length;ALL.push(t);return t},
+    load(){},step(){},show(){},shelf(){},items:si=>ALL.filter(t=>t.si===si),queue:()=>ALL,setStation(){},setQueue(){},play(){},seek(){},time:()=>0,isLink:()=>true};
+  await new Promise(res=>{const s=document.createElement('script');s.src='data/moods.js';s.onload=res;s.onerror=res;document.head.appendChild(s)});
+  /* data files may also expose their own lists; accept common shapes */
+  const extra=window.SC_MOODS||window.MOODS;
+  if(Array.isArray(extra))extra.forEach(m=>(m.items||m.songs||[]).forEach(x=>{if(x&&x.id&&!ALL.includes(x))ALL.push(Object.assign({alt:''},x))}));
+  ALL.forEach(t=>{
+    const ids=[t.id].concat(String(t.alt||'').split(',')).map(s=>String(s||'').trim()).filter(Boolean);
+    if(Array.isArray(t.alts))t.alts.forEach(a=>{if(a&&!ids.includes(a))ids.push(a)});
+    ids.forEach((id,k)=>tests.push({singer:t.singer||'',title:t.t||'',id,role:k?'fallback '+k:'main'}));
+  });
+}
+
+function draw(){
+  const tb=$('rows');tb.textContent='';
+  tests.forEach((x,n)=>{
+    const tr=document.createElement('tr');
+    const c=v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);return td};
+    c(n+1);c(x.singer);
+    const tt=c(x.title);const sm=document.createElement('small');sm.textContent=' · '+x.role;tt.append(sm);
+    const idc=document.createElement('td');idc.className='id';const a=document.createElement('a');a.href='https://www.youtube.com/watch?v='+encodeURIComponent(x.id);a.target='_blank';a.rel='noopener';a.textContent=x.id;idc.append(a);tr.append(idc);
+    x.cell=c('waiting');x.cell.className='wait';
+    x.tr=tr;tb.append(tr);
+  });
+  counts();
+}
+
+function counts(){
+  const n={ok:0,blocked:0,missing:0,timeout:0,other:0};
+  tests.forEach(x=>{if(x.res)n[x.res.k]++});
+  const done=tests.filter(x=>x.res).length;
+  $('counts').textContent=`${done} / ${tests.length} checked · OK ${n.ok} · blocked ${n.blocked} · not found ${n.missing} · timeout ${n.timeout}`+(n.other?` · other ${n.other}`:'');
+  $('copyBad').disabled=!tests.some(x=>x.res&&x.res.k!=='ok');
+}
+
+function loadApi(){
+  if(apiReady)return apiReady;
+  apiReady=new Promise((res,rej)=>{
+    if(window.YT&&YT.Player)return res();
+    window.onYouTubeIframeAPIReady=res;
+    const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>rej(new Error('Could not load the YouTube IFrame API'));document.head.append(s);
+  });
+  return apiReady;
+}
+
+const seen=new Map(); // id -> result, so a repeated id is only tested once
+function testOne(id){
+  if(seen.has(id))return Promise.resolve(seen.get(id));
+  const strict=$('strict').checked;
+  return new Promise(resolve=>{
+    let done=false;
+    const finish=r=>{if(done)return;done=true;clearTimeout(timer);try{player&&player.destroy()}catch(e){}player=null;
+      const box=document.querySelector('.player');box.textContent='';const d=document.createElement('div');d.id='yt';box.append(d);
+      seen.set(id,r);resolve(r)};
+    timer=setTimeout(()=>finish({k:'timeout',txt:'timeout'}),TIMEOUT);
+    try{
+      player=new YT.Player('yt',{width:200,height:200,playerVars:{playsinline:1,rel:0,modestbranding:1,autoplay:0},
+        events:{
+          onReady:e=>{try{if(strict){e.target.mute();e.target.loadVideoById(id)}else e.target.cueVideoById(id)}catch(err){finish({k:'other',txt:'error: '+err.message})}},
+          onStateChange:e=>{
+            if(!strict&&e.data===5)finish({k:'ok',txt:'OK'});
+            if(strict&&e.data===1){try{e.target.stopVideo()}catch(err){}finish({k:'ok',txt:'OK'})}
+          },
+          onError:e=>{const c=e.data;
+            if(c===101||c===150)finish({k:'blocked',txt:'blocked '+c});
+            else if(c===100)finish({k:'missing',txt:'not found 100'});
+            else finish({k:'other',txt:'error '+c})}
+        }});
+    }catch(err){finish({k:'other',txt:'error: '+err.message})}
+  });
+}
+
+async function run(){
+  running=true;$('start').disabled=true;$('stop').disabled=false;$('strict').disabled=true;
+  try{await loadApi()}catch(e){setStatus(e.message);running=false;$('start').disabled=false;$('stop').disabled=true;$('strict').disabled=false;return}
+  for(cur=0;cur<tests.length&&running;cur++){
+    const x=tests[cur];if(x.res)continue;
+    x.cell.textContent='checking…';x.cell.className='run';
+    setStatus(`Checking ${cur+1} of ${tests.length}: ${x.singer} · ${x.title}`);
+    const r=await testOne(x.id);
+    x.res=r;x.cell.textContent=r.txt;x.cell.className=r.k==='ok'?'ok':'bad';counts();
+  }
+  const finished=tests.every(x=>x.res);
+  setStatus(finished?'Finished.':'Stopped. Press Start to continue.');
+  running=false;$('start').disabled=finished;$('stop').disabled=true;$('strict').disabled=false;
+}
+
+function failingText(){
+  return tests.filter(x=>x.res&&x.res.k!=='ok').map(x=>`${x.id}\t${x.res.txt}\t${x.singer} · ${x.title} (${x.role})`).join('\n');
+}
+$('copyBad').addEventListener('click',async()=>{
+  const txt=failingText();if(!txt)return;
+  try{await navigator.clipboard.writeText(txt);$('copyBad').textContent='Copied';setTimeout(()=>$('copyBad').textContent='Copy failing ids',1500)}
+  catch(e){const f=$('fallback');f.textContent='';const ta=document.createElement('textarea');ta.value=txt;ta.readOnly=true;ta.setAttribute('aria-label','Failing ids');f.append(ta);ta.focus();ta.select();try{document.execCommand('copy')}catch(err){}}
+});
+$('start').addEventListener('click',()=>{if(!running)run()});
+$('stop').addEventListener('click',()=>{running=false;$('stop').disabled=true;setStatus('Stopping after the current id…')});
+
+loadData().then(()=>{draw();setStatus(`Ready: ${tests.length} ids. Press Start.`);$('start').disabled=false})
+  .catch(e=>setStatus('Could not load data: '+e.message+(location.protocol==='file:'?' (open this page through a web server, not as a file)':'')));
+})();
+</script>
+</body>
+</html>
