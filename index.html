@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sangeet Corner Radio</title>
+<meta name="description" content="Free retro Hindi songs radio: Kishore Kumar, Lata Mangeshkar, Mohammed Rafi, Kumar Sanu, Sonu Nigam, Shreya Ghoshal and more. Purane gaane, non-stop.">
+<meta property="og:title" content="Sangeet Corner Radio · purane gaane, non-stop">
+<meta property="og:description" content="A night-time cassette shop radio with classic Hindi songs from the 50s to today. Rain mood included.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#24090f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm, nostalgic night out at the neighbourhood music shop
+   IDEA a 2000s cassette shop at night, a transistor radio on the counter, one station per singer
+   PICTURE illustrated shopfront with string lights and cassette shelves, the radio in front of it
+   COLOUR maroon night ground, marigold light, rani pink accent, cream dial
+   TYPE Yatra One display + Mukta text
+   LAYOUT scene band across the top, radio and TV overlapping its counter, singer playlists in four columns; phone stacks scene, radio, lists */
+:root{color-scheme:dark;--bg:#24090f;--bg2:#33101a;--ink:#fbeedd;--soft:#d9b9a8;--gold:#ffb627;--pink:#ff3d7f;--cream:#f7e8c6;--wood:#6e3a1f;--line:#5a2230}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+button{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px max(5vw,16px);background:#1a060b}
+.brand{font-family:"Yatra One",serif;font-size:24px;line-height:1.1;color:var(--gold)}
+.brand small{display:block;font-family:Mukta,sans-serif;font-size:14px;color:var(--soft)}
+.rainbtn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);cursor:pointer;display:flex;align-items:center;gap:8px}
+.rainbtn[aria-pressed=true]{background:#1f3550;border-color:#5f8fc4}
+.rainbtn:focus-visible,.btn:focus-visible,.st:focus-visible,.trk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.scene{position:relative;height:clamp(250px,40vw,430px);overflow:hidden}
+.scene svg,.scene canvas{position:absolute;inset:0;width:100%;height:100%}
+.flash{position:absolute;inset:0;background:#dfe9ff;opacity:0;pointer-events:none;transition:opacity .5s}
+.deck{position:relative;margin-top:clamp(-150px,-11vw,-70px);display:flex;justify-content:center;align-items:flex-end;gap:20px;flex-wrap:wrap;padding:0 max(4vw,16px)}
+.radio{width:min(680px,100%);background:linear-gradient(#83492a,#5a2e17);border-radius:26px 26px 14px 14px;padding:16px;box-shadow:0 18px 0 -6px #12040799,inset 0 2px 0 #b06f45,inset 0 -6px 0 #3e1d0d;display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px}
+.grill{border-radius:14px;background:#2b140b radial-gradient(circle,#c59a63 1.6px,transparent 2px) 0 0/9px 9px;box-shadow:inset 0 0 0 4px #3e1d0d;display:grid;place-items:center;min-height:170px}
+.grill span{font-family:"Yatra One",serif;color:var(--cream);background:#3e1d0d;padding:2px 10px;border-radius:8px;font-size:15px}
+.face{display:grid;gap:10px}
+.dial{position:relative;background:linear-gradient(#fff6dc,#efd9a8);border-radius:10px;height:62px;box-shadow:inset 0 0 0 3px #3e1d0d;overflow:hidden;color:#3a1608}
+.ticks{position:absolute;left:10px;right:10px;top:8px;height:12px;background:repeating-linear-gradient(90deg,#3a1608 0 1px,transparent 1px 9px)}
+.dial .lab{position:absolute;bottom:6px;font-size:13px;font-weight:800;transform:translateX(-50%);white-space:nowrap}
+.needle{position:absolute;top:4px;bottom:4px;width:3px;background:#d3122f;border-radius:2px;transform:translateX(-50%);transition:left .6s cubic-bezier(.3,1.4,.5,1);box-shadow:0 0 6px #d3122f88}
+.lcd{background:#14240f;color:#b6f27a;border-radius:8px;padding:8px 12px;box-shadow:inset 0 0 0 3px #3e1d0d;min-height:64px}
+.lcd b{display:block;font-size:19px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lcd i{font-style:normal;font-size:14px;opacity:.85;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--cream);font-variant-numeric:tabular-nums}
+.bar input{flex:1;accent-color:var(--gold);height:20px}
+.ctrls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{min-width:48px;height:48px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#fff7e2,#d9bf8c);color:#3a1608;font-size:18px;cursor:pointer;display:grid;place-items:center;text-decoration:none;box-shadow:0 3px 0 #3e1d0d}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #3e1d0d}
+.btn.big{min-width:60px;height:60px;font-size:22px;background:radial-gradient(circle at 35% 30%,#ffd36b,#ff9f1c)}
+.btn[aria-pressed=true]{background:radial-gradient(circle at 35% 30%,#ff8db2,#ff3d7f);color:#fff}
+.stations{display:flex;flex-wrap:wrap;gap:6px}
+.st{min-height:44px;padding:0 12px;border-radius:10px;border:0;background:#3e1d0d;color:var(--cream);cursor:pointer;font-size:14px;font-weight:600}
+.st[aria-pressed=true]{background:var(--gold);color:#3a1608}
+.tv{width:280px;background:linear-gradient(#2b2b30,#18181b);border-radius:14px;padding:12px;box-shadow:0 18px 0 -6px #12040799,inset 0 2px 0 #77777e;position:relative}
+.tape{display:flex;justify-content:space-around;margin-bottom:10px}.tape span{width:44px;height:44px;border-radius:50%;border:6px dotted var(--cream);background:#3e1d0d}.playing .tape span{animation:spin 2.4s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.cap{text-align:center;font-size:13px;color:var(--soft);margin-top:8px}
+.screen{width:256px;height:200px;border-radius:14px;overflow:hidden;background:#0c0c0e;display:grid;place-items:center;text-align:center;font-size:14px;color:#bbb;padding:0}
+.screen p{margin:0;padding:16px}
+.screen iframe{width:256px;height:200px;border:0;display:block}
+.note{text-align:center;font-size:14px;color:var(--soft);margin:14px max(5vw,16px) 0}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+h1{font-family:"Yatra One",serif;font-weight:400;font-size:clamp(32px,4vw,46px);line-height:1.05;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.lede{margin:0 0 24px;color:var(--soft);max-width:62ch}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;max-width:1240px}
+.col{background:var(--bg2);border-radius:16px;padding:16px;border-top:6px solid var(--c)}
+.col h2{font-family:"Yatra One",serif;font-weight:400;font-size:24px;line-height:1.1;margin:0;color:var(--c)}
+.col .hi{font-size:15px;color:var(--soft);margin:2px 0 12px}
+.list{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.trk{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;text-decoration:none;background:#ffffff08;min-height:56px}
+.trk:hover{background:#ffffff14}
+.trk.on{background:color-mix(in srgb,var(--c) 28%,transparent)}
+.trk .n{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center;background:#ffffff14;font-size:13px}
+.trk.on .n{background:var(--c);color:#24090f}
+.trk b{display:block;line-height:1.2}
+.trk small{color:var(--soft);font-size:13px}
+.about{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1240px;border-top:1px solid var(--line)}
+.about h3{font-family:"Yatra One",serif;font-weight:400;font-size:21px;margin:0 0 4px;color:var(--gold)}
+.about p{margin:0;color:var(--soft)}
+.h2{font-family:"Yatra One",serif;font-weight:400;font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:0 0 6px;color:var(--gold)}
+.jb{background:#1d070c}
+.wall{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-width:1240px}
+.cas{--c:var(--gold);background:linear-gradient(#f7e8c6,#e9d3a2);color:#3a1608;border-radius:10px;box-shadow:inset 0 0 0 3px #3e1d0d}
+.cas small{color:#6b3a1f}.cas:hover{background:#fff3d6}.cas.on{background:var(--gold)}
+.reel{width:34px;height:34px;flex:none;border-radius:50%;border:5px dotted #3e1d0d;background:#fff}
+.playing .cas.on .reel{animation:spin 2.4s linear infinite}
+@media(max-width:560px){.dial .lab{display:none}}
+.shelf{background:#1d070c;padding-top:20px}
+.shelfhead{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:12px;max-width:1240px}
+.shelfhead span{color:var(--soft)}
+.shelf .list{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));max-width:1240px}
+.shelf .trk{--c:var(--gold)}
+.wallhead{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;max-width:1240px}
+.find{display:grid;gap:4px;font-size:14px;color:var(--soft);margin-bottom:24px}
+.find input{font:16px Mukta,sans-serif;min-height:44px;width:min(300px,100%);padding:0 14px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);color:var(--ink)}
+.find input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.era{font-family:"Yatra One",serif;font-weight:400;font-size:21px;color:var(--gold);margin:22px 0 10px}
+.cas{display:flex;align-items:center;gap:10px;padding:10px;min-height:60px;text-align:left;border:0;cursor:pointer;font:inherit}
+.cas b{display:block;line-height:1.2}.cas small{font-size:13px}
+.cas:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap}
+a.rainbtn{text-decoration:none}
+.bio{margin:0 0 14px;color:var(--soft);max-width:70ch}
+.shelf .list li{position:relative}
+.shelf .trk{padding-right:52px}
+.fav{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:#ffffff10;cursor:pointer;display:grid;place-items:center}
+.fav svg,#favNow svg{fill:none;stroke:var(--gold);stroke-width:2}
+.fav[aria-pressed=true] svg,#favNow[aria-pressed=true] svg{fill:var(--pink);stroke:var(--pink)}
+.fav:hover{background:#ffffff22}
+#favNow svg{stroke:#3a1608}
+.fav:focus-visible,#sleep:focus-visible{outline:3px solid var(--gold)}
+.cas.mix{background:linear-gradient(#ff8db2,#ff3d7f);color:#fff}.cas.mix small{color:#fff}
+.vol{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--cream);flex:1;min-width:120px}
+.vol input{flex:1;accent-color:var(--gold)}
+.stories{background:#1d070c}
+.story-card{display:flex;align-items:center;gap:14px;max-width:640px;padding:14px 16px;border-radius:12px;background:linear-gradient(#f7e8c6,#e9d3a2);color:#3a1608;text-decoration:none;box-shadow:inset 0 0 0 3px #3e1d0d}
+.story-card b{display:block;font-size:18px;line-height:1.2}.story-card small{color:#6b3a1f;font-size:14px}
+.story-card .go{margin-left:auto;font-weight:800;white-space:nowrap}
+.story-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#story{color:var(--gold);font-weight:600}
+footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;background:#1a060b}
+@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.radio{grid-template-columns:1fr}.grill{min-height:56px}.grid,.about{grid-template-columns:1fr}.tv{width:100%}.screen{width:100%}.screen iframe{width:100%}}
+@media(prefers-reduced-motion:reduce){.needle{transition:none}.tape span{animation:none!important}.bulb{animation:none!important}}
+.bulb{animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.45}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">संगीत कॉर्नर <small>Sangeet Corner · classic Hindi playback radio</small></div>
+  <div class="hbtns"><a class="rainbtn" id="wa" href="https://wa.me/?text=Sun%20lo%20yaar%3A%20classic%20Hindi%20songs%20radio%20%F0%9F%93%BB%20" target="_blank" rel="noopener">Share on WhatsApp</a><button class="rainbtn" id="copy">Copy link</button><button class="rainbtn" id="rain" aria-pressed="false">☔ Rain mood: <b id="rainTxt">off</b></button></div>
+</header>
+
+<div class="scene" id="scene">
+<svg viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14040a"/><stop offset="1" stop-color="#4a1424"/></linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffcf6a"/><stop offset="1" stop-color="#e2762a"/></linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a4222"/><stop offset="1" stop-color="#43200e"/></linearGradient>
+    <pattern id="awn" width="80" height="80" patternUnits="userSpaceOnUse"><rect width="40" height="80" fill="#ff3d7f"/><rect x="40" width="40" height="80" fill="#ffe2b0"/></pattern>
+  </defs>
+  <rect width="1200" height="430" fill="url(#sky)"/>
+  <g fill="#2a0a14"><rect x="0" y="120" width="150" height="310"/><rect x="1050" y="90" width="150" height="340"/><rect x="60" y="60" width="70" height="80"/></g>
+  <g fill="#ffb627" opacity=".5"><rect x="30" y="170" width="20" height="26"/><rect x="90" y="230" width="20" height="26"/><rect x="1090" y="140" width="20" height="26"/><rect x="1150" y="210" width="20" height="26"/></g>
+  <rect x="180" y="110" width="840" height="320" fill="#3a0f1b"/>
+  <rect x="230" y="150" width="740" height="230" fill="url(#glow)"/>
+  <g id="shelves"></g>
+  <rect x="160" y="80" width="880" height="62" fill="#1b0509"/>
+  <text x="600" y="124" text-anchor="middle" font-family="Yatra One,serif" font-size="38" fill="#ffb627">संगीत कॉर्नर · Cassette &amp; CD Centre</text>
+  <path d="M150 142 H1050 L1080 196 H120 Z" fill="url(#awn)"/>
+  <path d="M120 196 H1080" stroke="#7a1636" stroke-width="6"/>
+  <g id="lights"></g>
+  <rect x="140" y="330" width="920" height="100" fill="url(#wood)"/>
+  <rect x="140" y="330" width="920" height="8" fill="#a3653c"/>
+  <rect x="0" y="420" width="1200" height="10" fill="#14040a"/>
+</svg>
+<canvas id="rainCv"></canvas>
+<div class="flash" id="flash"></div>
+</div>
+
+<div class="deck">
+  <div class="radio">
+    <div class="grill"><span>Murphy-ish 2004</span></div>
+    <div class="face">
+      <div class="dial" id="dial"><div class="ticks"></div><div class="needle" id="needle"></div></div>
+      <div class="lcd" aria-live="polite"><b id="nowT">Tuning…</b><i id="nowS">Pick a station or press play</i></div>
+      <div class="bar"><span id="cur">0:00</span><input type="range" id="seek" min="0" max="100" value="0" aria-label="Seek"><span id="dur">0:00</span></div>
+      <div class="ctrls">
+        <button class="btn" id="prev" aria-label="Previous">⏮</button>
+        <a class="btn big" id="play" href="#" aria-label="Play" role="button">▶</a>
+        <button class="btn" id="fwd" aria-label="Skip ahead 4 minutes">+4m</button>
+        <button class="btn" id="next" aria-label="Next">⏭</button>
+        <button class="btn" id="shuf" aria-pressed="false" aria-label="Shuffle">🔀</button>
+        <button class="btn" id="favNow" aria-pressed="false" aria-label="Save current to my mixtape"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button>
+        <button class="btn" id="sleep" aria-pressed="false" aria-label="Sleep timer">Zz</button>
+        <label class="vol"><span>Vol</span><input type="range" id="vol" min="0" max="100" value="80" aria-label="Volume"></label>
+      </div>
+      <div class="stations" id="stations"></div>
+    </div>
+  </div>
+  <div class="tv"><div class="tape"><span></span><span></span></div><div class="screen" id="screen"><div id="yt"></div></div><div class="cap">Now spinning</div></div>
+</div>
+<p class="note" id="mode">Playing official label uploads through YouTube.</p>
+
+<section class="band shelf" id="shelfBand">
+  <div class="shelfhead"><h2 class="h2" id="shelfT">Kishore Kumar</h2><span id="shelfS"></span></div>
+  <p class="bio"><span id="shelfB"></span> <a id="story" href="#" hidden>Read the story →</a></p>
+  <ul class="list" id="shelf"></ul>
+</section>
+
+<section class="band">
+  <div class="wallhead">
+    <div><h1>Every voice on the shop wall</h1>
+    <p class="lede">Pick a singer to load their cassettes on the radio. The dial tunes by era, and the radio keeps going from one singer to the next.</p></div>
+    <label class="find"><span>Find a singer</span><input id="q" type="search" placeholder="Rafi, Lata, Kumar Sanu…" autocomplete="off"></label>
+  </div>
+  <div id="wall"></div>
+</section>
+
+<section class="band stories">
+  <h2 class="h2">Stories from the shop</h2>
+  <a class="story-card" href="kishore-kumar.html"><span class="reel"></span><span><b>The story of Kishore Kumar</b><small>From Khandwa to Aradhana, plus ten songs to start with</small></span><span class="go">Read →</span></a>
+  <p class="lede" style="margin-top:12px">More singer stories are on the way.</p>
+</section>
+
+<section class="band about">
+  <div><h3>A shop that never closes</h3><p>Built like the corner cassette shop of the 2000s: string lights, a wooden counter, and a radio that is always on.</p></div>
+  <div><h3>Barsaat wali vibe</h3><p>Turn on Rain mood for rain on the awning and distant thunder under the music. The sound is made in your browser.</p></div>
+  <div><h3>No account, no ads from us</h3><p>Nothing to sign up for. Your last era on the dial is remembered on this device only.</p></div>
+</section>
+
+<footer>Recordings belong to their labels (Saregama, Sony Music, T-Series, Tips, YRF, Universal, Zee Music, Times Music, Ishtar) and play through YouTube. This page hosts no audio.</footer>
+
+<script>
+{
+const ERAS=[['all','All eras'],['g','50s–60s'],['r','70s–80s'],['n','90s'],['m','2000s+']];
+/* sets: [title, id, fallback ids, songs if stated] · songs: [title, film, year, with, id, fallbacks] */
+const SG=[
+ {n:'Mohammed Rafi',b:'From soft romance to qawwali and bhajan, the most versatile male voice of the golden era.',hi:'मोहम्मद रफ़ी',e:'g',sets:[['Top 100 songs','EZctBrFFITY','ZOKqDo09zYI,Ni5Ayac909k',100],['A to Z of Mohammed Rafi','ZOKqDo09zYI','s9OlNIfCzfY,rQPOyoZlPhg']]},
+ {n:'Lata Mangeshkar',b:'The Nightingale of India, whose voice carried Hindi film music for seven decades.',hi:'लता मंगेशकर',e:'g',sets:[['Golden hits','C1m7tCKOXJ4','gqsqO2DfwuU,-WlL1lc50F4,TDfslyxtRl8,qKtpI1iVSGs,rVMaSFJoDxM'],['Evergreen hits','WzUEYvekmLk','-WlL1lc50F4,gqsqO2DfwuU'],['Lata & Rafi duets, Vol. 4','SV6rwxyWItc','IzHTv8cS4Ac,iVU5JZjKRDs,ajXGP4xyCzY'],['Lata & Kishore: top 100','VJtIzwgiV8Y','mSap7wW5b3M',100]]},
+ {n:'Mukesh',b:'The voice of heartache and simple joys, closely tied to Raj Kapoor’s films.',hi:'मुकेश',e:'g',sets:[['Evergreen hits of Mukesh','LYTYkKD7JEM','PPxoqVCSV9I,8vWrFuu-nx0']]},
+ {n:'Manna Dey',b:'Classical depth with a light touch, from Pyar Hua Iqrar Hua to Zindagi Kaisi Hai Paheli.',hi:'मन्ना डे',e:'g',sets:[['Hits of Manna Dey','-c00g-h557M','pidBvuEVQOI,qqeVsBuEbSM']]},
+ {n:'Hemant Kumar',b:'Singer and composer with a deep, calm baritone made for night-time melodies.',hi:'हेमंत कुमार',e:'g',sets:[['Best of Hemant Kumar','4fsGZBQWbwg','_rGpnNkvnVU,vJ7K5AlnZh4,ln7nju1nzxs']]},
+ {n:'Geeta Dutt',b:'Playful cabaret numbers and aching ballads, often with O. P. Nayyar and S. D. Burman.',hi:'गीता दत्त',e:'g',sets:[['Superhits of Geeta Dutt','nD-DQHb4e48','2xyr2AxNKcY']]},
+ {n:'Talat Mahmood',b:'The velvet voice of the ghazal, known for his gentle tremolo.',hi:'तलत महमूद',e:'g',sets:[['Best of Talat Mahmood','gNa7tmKojKg','7M5pZL7Ubhg'],['Top 50 songs','UNAgJ-Dr9Ls','QL9alA089fs',50]]},
+ {n:'Kishore Kumar',b:'Yodels, romance and sad songs alike: the defining voice of 70s Bollywood.',hi:'किशोर कुमार',e:'r',sets:[['Top 100 songs','fxE526zGPic','Qt7P37iilH4,4jkYMLtScSc',100],['Best of Kishore Kumar, Vol. 1','S0gK9kEPwR4','PiMTXCN9WjE,e7vN_orpBoE']]},
+ {n:'Asha Bhosle',b:'Cabaret, ghazal, pop and everything between, with a range nobody has matched.',hi:'आशा भोसले',e:'r',sets:[['Best of Asha Bhosle','AV7pIaxB_t8','9_5pDzTqRNU,4uK5F3rXMpI']]},
+ {n:'R. D. Burman',b:'Pancham Da, the composer who brought rock, disco and jazz into Hindi film music.',hi:'आर. डी. बर्मन',e:'r',sets:[['Top 100 songs','RXwCiT6kxuM','P_G1IIinlLM',100],['80s romantic hits','MAIlde2Aepk','RTeSHgYnQPQ']]},
+ {n:'Jagjit Singh',b:'The man who took the ghazal out of the mehfil and into every home.',hi:'जगजीत सिंह',e:'r',sets:[['Ghazal collection','zLh5YjkWKZQ','DYsOIjw8Emg,ohIpLnErRrg,Fr_MVZEWYbU']]},
+ {n:'Pankaj Udhas',b:'Ghazals for everyone, from Chitthi Aayi Hai to Chandi Jaisa Rang.',hi:'पंकज उधास',e:'r',sets:[['Kabhi Aansoo Kabhi Naghma','JnKpgVBQpZA','3I8Q6C79KqE,lcp9daJx6ow,B_0sdOQHTlE']]},
+ {n:'Kumar Sanu',b:'The sound of 90s romance, with a record run of Filmfare awards.',hi:'कुमार सानू',e:'n',sets:[['90s golden hits','O8rIE2dYFGY','oR3v3zXAqsE,O2Mt23DPqyQ'],['Kumar Sanu & Alka Yagnik duets','Qpw11P40zm0','MZrjm4gcAz0']]},
+ {n:'Udit Narayan',b:'Bright, boyish romance that ruled the 90s and early 2000s.',hi:'उदित नारायण',e:'n',sets:[['Udit Narayan hits','yWdga4zn__c','nrm25u4bPbs,eVe28W9CaP4']]},
+ {n:'Alka Yagnik',b:'The leading female voice of the 90s, sweet and expressive.',hi:'अलका याज्ञिक',e:'n',sets:[['Hits of Alka Yagnik','iwSIVRKDJhc','9pkIsoXNnrg,xBiM1rX0vEI']]},
+ {n:'Kavita Krishnamurthy',b:'Classically trained, at home in grand film songs from 1942 to Devdas.',hi:'कविता कृष्णमूर्ति',e:'n',sets:[['Hits of Kavita Krishnamurthy','FmdXLRVvkEE','Kzrccs-FeFM,-cfJpmLjrRM,hr20LiseY00']]},
+ {n:'Sadhana Sargam',b:'Clear, gentle melody across Hindi and many South Indian languages.',hi:'साधना सरगम',e:'n',sets:[['Best of Sadhana Sargam','fh70n4ZNKAs','vXI3t7whDj4']]},
+ {n:'Abhijeet',b:'The 90s voice of young romance, from Baadshah to Main Hoon Na.',hi:'अभिजीत',e:'n',sets:[['Romantic hits','H3MrqCPYzUU','rX6hdhNqZ-g,TOZx-KWadM4']]},
+ {n:'Hariharan',b:'Ghazal singer turned film playback voice, smooth and soulful.',hi:'हरिहरन',e:'n',sets:[['Hits of Hariharan','qdoJKBR7IEs','pxugShjQ6hA,W_TqFFWAdPk']]},
+ {n:'Sukhwinder Singh',b:'Raw Punjabi power, from Chaiyya Chaiyya to Jai Ho.',hi:'सुखविंदर सिंह',e:'n',sets:[['Hits of Sukhwinder Singh','VnDeFMUGWmA','xQYCYrDNTCA,8KZx2rBFDqE']],songs:[
+  ['Chaiyya Chaiyya','Dil Se..',1998,'with Sapna Awasthi','9MX-QejdVaQ',''],
+  ['Ramta Jogi','Taal',1999,'with Alka Yagnik','PhWhGt28wNY',''],
+  ['Beedi','Omkara',2006,'with Sunidhi Chauhan','FNuQaZlY7v8','WeCkQHrGDFo'],
+  ['Chak De India','Chak De! India',2007,'with Salim Merchant','OQVU_cJdxxU',''],
+  ['Dard-e-Disco','Om Shanti Om',2007,'','khlR5jM2ZrI',''],
+  ['Haule Haule','Rab Ne Bana Di Jodi',2008,'','gLBoyzFnAdE',''],
+  ['Jai Ho','Slumdog Millionaire',2008,'with A. R. Rahman','2R3XstG35sE',''],
+  ['Bismil','Haider',2014,'','50q8wD6MXgI','']]},
+ {n:'Sonu Nigam',b:'From the 90s to today, a voice that moves from tender to soaring.',hi:'सोनू निगम',e:'n',sets:[['Soulful Sonu Nigam','Wq_LrKKZ2tE','I5NbaWDKYm4,sV3x0yR0lsQ']],songs:[
+  ['Sandese Aate Hai','Border',1997,'with Roop Kumar Rathod','9sthJUHkzgI','a_XJuW0jes8'],
+  ['Yeh Dil Deewana','Pardes',1997,'','d7MDzmchS50',''],
+  ['Tanhayee','Dil Chahta Hai',2001,'','_FWiJf2uuvM','5s1H5cdgbyY'],
+  ['Suraj Hua Maddham','Kabhi Khushi Kabhie Gham',2001,'with Alka Yagnik','FkoEJ0CdjRg',''],
+  ['Kal Ho Naa Ho','Kal Ho Naa Ho',2003,'','1nrKhy0z6JI','l2xyPRFcmEM'],
+  ['Do Pal','Veer-Zaara',2004,'with Lata Mangeshkar','FAPuQDOasj4',''],
+  ['Main Agar Kahoon','Om Shanti Om',2007,'with Shreya Ghoshal','8PEqEh1lnNE','b9KPRIcVxvk'],
+  ['Abhi Mujh Mein Kahin','Agneepath',2012,'','FFtyFrei6ts','']]},
+ {n:'Shreya Ghoshal',b:'The melody queen of the 2000s, discovered on a TV singing show.',hi:'श्रेया घोषाल',e:'m',sets:[['Best of Shreya Ghoshal','_PV_ZUHnizw','LpfHIcrabBA']],songs:[
+  ['Bairi Piya','Devdas',2002,'with Udit Narayan','kxjNgKMypR4','Otz7gJADSa0'],
+  ['Dola Re Dola','Devdas',2002,'with Kavita Krishnamurthy, KK','Lkd7kDong8U','6FpaObkgTEc'],
+  ['Jaadu Hai Nasha Hai','Jism',2003,'','Iwa0Z9roM7g','0ULExFH5ko0'],
+  ['Piyu Bole','Parineeta',2005,'with Sonu Nigam','rvnyVvSRAxs',''],
+  ['Agar Tum Mil Jao','Zeher',2005,'','_cLr5hcMdQ0','l__RM9fdDS0'],
+  ['Barso Re','Guru',2007,'','lVyc2564rDs','RfZG-q_ZF74'],
+  ['Teri Ore','Singh Is Kinng',2008,'with Rahat Fateh Ali Khan','LpuAg2s7W-M',''],
+  ['Sunn Raha Hai (female)','Aashiqui 2',2013,'','LB6Bn6qyxV0','kDKl12p_EIA']]},
+ {n:'Sunidhi Chauhan',b:'Big-voiced dance numbers and smoky ballads.',hi:'सुनिधि चौहान',e:'m',sets:[['All-time hits of Sunidhi Chauhan','ygdJWV64Y5I','ludguySWZMI,SkpAiZluatQ']],songs:[
+  ['Ruki Ruki Si Zindagi','Mast',1999,'with Sonu Nigam','UaEW0lpkp7I','EiOmA3B3pRQ'],
+  ['Bhaage Re Mann','Chameli',2004,'','k1j1qr0mXPI',''],
+  ['Dhoom Machale','Dhoom',2004,'','PN4_aNSA1hg',''],
+  ['Crazy Kiya Re','Dhoom:2',2006,'','9BmKKLgp5vM',''],
+  ['Aaja Nachle','Aaja Nachle',2007,'','waCexeCPGlw',''],
+  ['Desi Girl','Dostana',2008,'with Shankar Mahadevan, Vishal Dadlani','vtfS-7VJDQM',''],
+  ['Sheila Ki Jawani','Tees Maar Khan',2010,'with Vishal Dadlani','AWCifvH9fXQ','7Nx82_C7aOQ'],
+  ['Kamli','Dhoom:3',2013,'','GPNOGZGHJKM','']]},
+ {n:'KK',b:'Effortless, emotional voice of the 2000s, behind Yaaron and Tadap Tadap.',hi:'के के',e:'m',sets:[['Best of KK','JGkaHiTP2p4','NbB8b9E_vQA,AXxq6_6zAeE']]},
+ {n:'Shaan',b:'Cheerful pop and romance, from Musu Musu Hasi to Chand Sifarish.',hi:'शान',e:'m',sets:[['Hits of Shaan','OVtiNW59a5c','5UsWxQL8od4']]},
+ {n:'Arijit Singh',b:'The defining romantic voice of the 2010s.',hi:'अरिजीत सिंह',e:'m',sets:[['Ultimate love songs','EiiyYkae33k','azLM_fUe5YA']]}];
+const slug=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+SG.forEach(g=>g.slug=slug(g.n));SG.find(g=>g.n==='Kishore Kumar').story='kishore-kumar.html';
+const ALL=[];
+SG.forEach((g,si)=>{g.si=si;(g.sets||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,jb:1,t:x[0],id:x[1],alt:x[2]||'',n:x[3]||0}));
+ (g.songs||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,t:x[0],film:x[1],y:x[2],w:x[3],id:x[4],alt:x[5]||''}))});
+ALL.forEach((t,i)=>{t.i=i;t.alts=t.alt.split(',').filter(Boolean)});
+const url=t=>'https://www.youtube.com/watch?v='+t.id;
+const $=id=>document.getElementById(id);
+const st={station:'all',idx:0,shuffle:false,playing:false,yt:null,ready:false,link:false,tried:0,sel:7};
+try{const v=localStorage.getItem('sc-era');if(ERAS.some(x=>x[0]===v))st.station=v}catch(e){}
+
+/* scene details */
+{let s=7,r=()=>(s=s*16807%2147483647)/2147483647,h='';const cols=['#ff3d7f','#ffe2b0','#2d6fb3','#3a1608','#ffb627','#7bd389','#fff'];
+ for(let row=0;row<4;row++){const y=170+row*44;h+=`<rect x="240" y="${y+34}" width="720" height="5" fill="#5a2a12"/>`;let x=248;while(x<948){const w=14+r()*10;h+=`<rect x="${x.toFixed(1)}" y="${y+6+r()*6}" width="${w.toFixed(1)}" height="${26-r()*6}" fill="${cols[(r()*cols.length)|0]}" opacity=".9"/>`;x+=w+3}}
+ $('shelves').innerHTML=h;
+ let l='<path d="M120 200 Q360 250 600 205 T1080 200" fill="none" stroke="#1b0509" stroke-width="2"/>';
+ for(let i=0;i<=24;i++){const t=i/24,x=120+t*960,y=200+Math.sin(t*Math.PI*2)*-22+Math.sin(t*Math.PI)*24;l+=`<circle class="bulb" style="animation-delay:${(i%5)*.6}s" cx="${x.toFixed(0)}" cy="${(y+6).toFixed(0)}" r="6" fill="${i%2?'#ffb627':'#ff3d7f'}"/>`}
+ $('lights').innerHTML=l;}
+
+{const w=$('wa');w.dataset.base=w.getAttribute('href')}
+/* era dial */
+const pos=i=>8+i*84/(ERAS.length-1);
+$('stations').innerHTML=ERAS.map(x=>`<button class="st" data-k="${x[0]}" aria-pressed="false">${x[1]}</button>`).join('');
+$('dial').insertAdjacentHTML('beforeend',ERAS.map((x,i)=>`<span class="lab" style="left:${pos(i)}%">${x[1]}</span>`).join(''));
+const queue=()=>st.station==='all'?ALL:ALL.filter(t=>t.e===st.station);
+function setStation(k,auto){st.station=k;try{localStorage.setItem('sc-era',k)}catch(e){}
+ $('needle').style.left=pos(ERAS.findIndex(x=>x[0]===k))+'%';
+ document.querySelectorAll('.st').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+ if(auto){const q=queue();if(!q.includes(ALL[st.idx]))load(q[0].i,st.playing)}}
+
+/* singer wall + shelf */
+let fav=[];try{fav=JSON.parse(localStorage.getItem('sc-fav')||'[]')}catch(e){}
+const favItems=()=>fav.map(id=>ALL.find(t=>t.id===id)).filter(Boolean);
+function saveFav(){try{localStorage.setItem('sc-fav',JSON.stringify(fav))}catch(e){}}
+const items=si=>ALL.filter(t=>t.si===si);
+const count=g=>{const it=items(g.si),s=it.filter(t=>t.jb).length,o=it.length-s;return [s?s+(s>1?' sets':' set'):'',o?o+' songs':''].filter(Boolean).join(' · ')};
+function wall(f){f=(f||'').toLowerCase().trim();
+ $('wall').innerHTML=ERAS.slice(1).map(([k,l])=>{const gs=SG.filter(g=>g.e===k&&(!f||g.n.toLowerCase().includes(f)||g.hi.includes(f)));
+  return gs.length?`<h3 class="era">${l}</h3><div class="wall">${gs.map(g=>`<button class="cas" data-si="${g.si}"><span class="reel"></span><span><b>${g.n}</b><small>${g.hi}</small></span></button>`).join('')}</div>`:''}).join('')||'<p class="lede">No singer by that name on the wall yet.</p>';
+ if(!f)$('wall').insertAdjacentHTML('afterbegin',`<div class="wall"><button class="cas mix" data-si="-1"><span class="reel"></span><span><b>My mixtape</b><small>Your saved songs</small></span></button></div>`);
+ mark()}
+function shelf(si){st.sel=si;const g=si<0?{n:'My mixtape',hi:'मेरी कैसेट',b:fav.length?'Your saved songs and sets. Stored on this device only.':'Tap the heart on any song or set to add it here.'}:SG[si];$('shelfT').textContent=g.n;$('shelfS').textContent=g.hi;$('shelfB').textContent=g.b||'';$('story').hidden=!g.story;if(g.story)$('story').href=g.story;
+ if(si>=0&&location.hash!=='#'+g.slug)try{history.replaceState(null,'','#'+g.slug)}catch(e){}
+ {const w=$('wa');w.href=w.dataset.base+encodeURIComponent(location.href)}
+ $('shelf').innerHTML=(si<0?favItems():items(si)).map((t,n)=>`<li><a class="trk" data-i="${t.i}" href="#"><span class="n">${t.jb?'∞':'♪'}</span><span><b>${t.t}</b><small>${t.jb?'Non-stop set'+(t.n?' · '+t.n+' songs':''):t.film+' · '+t.y+(t.w?' · '+t.w:'')}</small></span></a><button class="fav" data-f="${t.i}" aria-label="Save to my mixtape" aria-pressed="${fav.includes(t.id)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button></li>`).join('');mark()}
+function mark(){document.querySelectorAll('.trk').forEach(a=>a.classList.toggle('on',+a.dataset.i===st.idx));
+ document.querySelectorAll('.cas').forEach(c=>c.classList.toggle('on',+c.dataset.si===(st.sel<0?-1:ALL[st.idx].si)))}
+$('q').addEventListener('input',e=>wall(e.target.value));
+function show(){const t=ALL[st.idx];$('nowT').textContent=t.jb?t.singer+' · '+t.t:t.t+' · '+t.film;$('nowS').textContent=t.jb?'Non-stop set'+(t.n?' · '+t.n+' songs':'')+' · use +4m to skip ahead':t.singer+(t.w?' '+t.w:'')+' · '+t.y;
+ if(t.si!==st.sel&&!(st.sel<0&&fav.includes(t.id)))shelf(t.si);
+ $('favNow').setAttribute('aria-pressed',fav.includes(t.id));try{localStorage.setItem('sc-last',t.id)}catch(e){}
+ const p=$('play');p.href=url(t);p.textContent=st.playing?'⏸':'▶';p.setAttribute('aria-label',st.playing?'Pause':'Play');document.body.classList.toggle('playing',st.playing);
+ mark()}
+function load(i,play){st.idx=i;st.tried=0;show();if(st.link||!st.ready)return;
+ const t=ALL[i];play?st.yt.loadVideoById(t.id):st.yt.cueVideoById(t.id)}
+function step(d){const q=queue();let n;
+ if(st.shuffle&&q.length>1){do{n=q[(Math.random()*q.length)|0]}while(n.i===st.idx)}
+ else{const p=q.findIndex(t=>t.i===st.idx);n=q[(p+d+q.length)%q.length]}
+ load(n.i,st.playing||!st.link)}
+
+document.addEventListener('click',e=>{
+ const s=e.target.closest('.st');if(s){setStation(s.dataset.k,true);if(!st.link&&st.ready){const q=queue();load(q[0].i,true)}return}
+ const a=e.target.closest('.trk');if(a){const i=+a.dataset.i;e.preventDefault();if(st.link){st.idx=i;show();blocked();return}if(st.station!=='all'&&ALL[i].e!==st.station)setStation('all');load(i,true);return}
+ const fv=e.target.closest('.fav,#favNow');if(fv){const t=ALL[fv.id==='favNow'?st.idx:+fv.dataset.f],k=fav.indexOf(t.id);k<0?fav.push(t.id):fav.splice(k,1);saveFav();if(st.sel<0)shelf(-1);else document.querySelectorAll(`.fav[data-f="${t.i}"]`).forEach(b=>b.setAttribute('aria-pressed',k<0));$('favNow').setAttribute('aria-pressed',fav.includes(ALL[st.idx].id));return}
+ if(e.target.closest('#sleep')){const opts=[0,15,30,60];st.sl=opts[(opts.indexOf(st.sl||0)+1)%4];clearTimeout(st.slT);$('sleep').textContent=st.sl?'Zz '+st.sl+'m':'Zz';$('sleep').setAttribute('aria-pressed',!!st.sl);if(st.sl)st.slT=setTimeout(()=>{if(st.ready)st.yt.pauseVideo();$('sleep').textContent='Zz';$('sleep').setAttribute('aria-pressed',false);st.sl=0},st.sl*60000);return}
+ if(e.target.closest('#copy')){navigator.clipboard?.writeText(location.href.split('#')[0]).then(()=>{$('copy').textContent='Link copied'}).catch(()=>{$('copy').textContent='Copy failed'});return}
+ const c=e.target.closest('.cas');if(c&&+c.dataset.si<0){shelf(-1);const f=favItems()[0];if(f){if(st.link){st.idx=f.i;show();blocked()}else load(f.i,true)}$('shelfBand').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(c){const si=+c.dataset.si,f=items(si)[0];shelf(si);if(st.station!=='all'&&SG[si].e!==st.station)setStation('all');if(st.link){st.idx=f.i;show();blocked()}else load(f.i,true);$('shelfBand').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(e.target.closest('#play')){e.preventDefault();if(st.link){blocked();return}if(!st.ready)return;st.playing?st.yt.pauseVideo():st.yt.playVideo();return}
+ if(e.target.closest('#next'))step(1);
+ if(e.target.closest('#fwd')&&st.ready&&!st.link)st.yt.seekTo((st.yt.getCurrentTime()||0)+240,true);
+ if(e.target.closest('#prev'))step(-1);
+ if(e.target.closest('#shuf')){st.shuffle=!st.shuffle;$('shuf').setAttribute('aria-pressed',st.shuffle)}});
+$('vol').addEventListener('input',e=>{if(st.ready&&!st.link)st.yt.setVolume(+e.target.value)});
+$('seek').addEventListener('input',e=>{if(st.ready&&!st.link){const d=st.yt.getDuration()||0;st.yt.seekTo(d*e.target.value/100,true)}});
+const fmt=s=>{s=Math.max(0,s|0);return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+
+/* when the player can't run on this page, say so instead of leaving the page */
+function blocked(){$('nowS').textContent='This page is blocking the player. Open it from a web host to listen here.'}
+function linkMode(e){if(st.ready||(!e&&window.YT&&window.YT.Player))return;st.link=true;
+ $('screen').innerHTML='<p>The cassette player can\'t run on this page.</p>';
+ $('mode').textContent='Songs play right here once this page is on a web host (GitHub Pages, Netlify). Previews and files opened from your phone block the player.';
+ $('seek').disabled=true;show()}
+window.onYouTubeIframeAPIReady=()=>{
+ st.yt=new YT.Player('yt',{width:256,height:200,videoId:ALL[st.idx].id,playerVars:{playsinline:1,rel:0,modestbranding:1,controls:0,disablekb:1,iv_load_policy:3},
+  events:{onReady:()=>{st.ready=true;$('mode').textContent='Playing official label uploads through YouTube.';
+    setInterval(()=>{if(!st.yt.getDuration)return;const d=st.yt.getDuration()||0,c=st.yt.getCurrentTime()||0;$('cur').textContent=fmt(c);$('dur').textContent=fmt(d);if(d)$('seek').value=c/d*100},500)},
+   onStateChange:e=>{if(e.data===1){st.playing=true;st.errs=0}if(e.data===2)st.playing=false;if(e.data===0){step(1);return}show()},
+   onError:()=>{const t=ALL[st.idx];if(st.tried<t.alts.length){st.yt.loadVideoById(t.alts[st.tried++]);return}st.errs=(st.errs||0)+1;if(st.errs>=3){st.yt.stopVideo();st.ready=false;linkMode(1);blocked();return}$('mode').textContent='Skipped '+t.singer+' · '+t.t+': the label does not allow it to play outside YouTube.';step(1)}}})};
+{const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=linkMode;document.head.appendChild(sc);setTimeout(()=>linkMode(),9000)}
+
+/* rain mood */
+const cv=$('rainCv'),cx=cv.getContext('2d');let drops=[],raf=0,ac=null,rainG=null,thT=0;
+function sizeCv(){cv.width=cv.clientWidth;cv.height=cv.clientHeight}
+const ro=new ResizeObserver(sizeCv);ro.observe(cv);
+function frame(){cx.clearRect(0,0,cv.width,cv.height);cx.strokeStyle='rgba(190,215,255,.45)';cx.lineWidth=1.2;cx.beginPath();
+ for(const d of drops){cx.moveTo(d.x,d.y);cx.lineTo(d.x-3,d.y+d.l);d.y+=d.v;d.x-=.6;if(d.y>cv.height){d.y=-20;d.x=Math.random()*cv.width*1.1}}
+ cx.stroke();raf=requestAnimationFrame(frame)}
+function noiseBuf(c,sec){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5+w*.08}return b}
+function thunder(){if(!ac)return;const n=ac.createBufferSource();n.buffer=noiseBuf(ac,4);const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const g=ac.createGain(),t=ac.currentTime;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+3.8);n.connect(f).connect(g).connect(rainG);n.start();
+ const fl=$('flash');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){fl.style.transition='none';fl.style.opacity=.35;requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity=0})}
+ thT=setTimeout(thunder,14000+Math.random()*16000)}
+$('rain').addEventListener('click',()=>{const on=$('rain').getAttribute('aria-pressed')!=='true';$('rain').setAttribute('aria-pressed',on);$('rainTxt').textContent=on?'on':'off';
+ if(on){sizeCv();drops=Array.from({length:140},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,l:10+Math.random()*14,v:7+Math.random()*6}));
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame();
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();rainG=ac.createGain();rainG.gain.value=.25;rainG.connect(ac.destination);
+   const s=ac.createBufferSource();s.buffer=noiseBuf(ac,3);s.loop=true;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;s.connect(hp).connect(lp).connect(rainG);s.start();rainG.src=s;
+   thT=setTimeout(thunder,4000)}catch(e){}}
+ else{cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);clearTimeout(thT);try{rainG.gain.setTargetAtTime(0,ac.currentTime,.3);const s=rainG.src;setTimeout(()=>s.stop(),1500)}catch(e){}}});
+
+setStation(st.station,false);wall('');
+function fromHash(){const g=SG.find(x=>'#'+x.slug===location.hash);if(!g)return false;if(st.station!=='all'&&g.e!==st.station)setStation('all');const f=items(g.si)[0];shelf(g.si);st.idx=f.i;show();return true}
+let last='';try{last=localStorage.getItem('sc-last')||''}catch(e){}
+if(!fromHash()){const l=ALL.find(t=>t.id===last);st.idx=(l&&(st.station==='all'||l.e===st.station))?l.i:(st.station==='all'?items(7)[0]:queue()[0]).i;shelf(ALL[st.idx].si);show()}
+addEventListener('hashchange',()=>{if(fromHash()&&st.ready&&!st.link)load(st.idx,true)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,button,a'))return;if(e.code==='Space'){e.preventDefault();$('play').click()}if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)});
+}
+</script>
+</body>
+</html>
