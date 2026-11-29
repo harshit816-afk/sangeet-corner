@@ -4,7 +4,8 @@
 (()=>{
 const CONFIG = {
   tipUrl: '',               // Ko-fi / Buy Me a Coffee link, e.g. 'https://ko-fi.com/yourname'
-  upiId: '',                // e.g. 'yourname@okbank'
+  upiId: 'your-upi-id@example', // SAMPLE: replace with your real UPI id, e.g. 'yourname@okhdfcbank'.
+                            // '@example' is not a real UPI bank handle, so no payment can go to a stranger.
   upiName: 'Sangeet Corner',// name shown in the UPI app
   amazonTag: ''             // Amazon Associates India tag, e.g. 'sangeetcorner-21'
 };
@@ -65,6 +66,7 @@ try{
       const p = el('p', 'sup-upi', 'On a computer? Open any UPI app and pay to ');
       p.append(el('code', '', upiId));
       chai.append(p);
+      if(/@example$/i.test(upiId)) chai.append(el('p', 'sup-upi', 'Sample UPI id for now: payments will not go through until the real one is added.'));
     }
     wrap.append(chai);
   }
