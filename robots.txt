@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /check.html
+
+Sitemap: https://sangeet-corner.netlify.app/sitemap.xml
