@@ -4,6 +4,10 @@
    - A kettle of chai steams on the counter, with two cutting-chai glasses
    - A cat sits on the shop sign and swishes its tail
    - Birds cross the sky by day, a kite bobs in the afternoon, moths circle the bulbs at night
+   - A chai boy walks past with a tray of glasses; a street dog naps and wakes up when music plays
+   - Rain mood: drips and splashes off the awning, a paper boat floats by, lightning bolts and
+     the shop lights flicker with each thunder
+   - Fireflies on summer nights (April to September); diyas on the sign around Diwali
    All drawn in the scene SVG; nothing moves under prefers-reduced-motion except the static scene.
    Preview: SC_STREET_PREVIEW(hour) or SC_STREET_PASS('cycle'|'auto'). */
 (()=>{
@@ -117,6 +121,19 @@ function auto(){
     <circle cx="78" cy="-58" r="5" fill="${night?'#ffe9a8':'#f7e8c6'}"/>
   </g>`);
 }
+
+function boy(){
+  return mk(`<g class="sl-walk">
+    <path class="sl-legB" d="" stroke="#4a2410" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M0 -70 L0 -112" stroke="#ffffff" stroke-width="22" stroke-linecap="round"/>
+    <rect x="-12" y="-74" width="24" height="16" rx="5" fill="#6b3a1f"/>
+    <path class="sl-legF" d="" stroke="#5a2a12" stroke-width="9" fill="none" stroke-linecap="round"/>
+    <path d="M4 -106 L24 -92 L36 -100" stroke="#8a5a3c" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="22" y="-106" width="48" height="5" rx="2" fill="#9aa0a6"/>
+    ${[26,37,48,59].map(x=>`<path d="M${x} -106 l-1 -12 h9 l-1 12 z" fill="#ffffff" opacity=".4"/><path d="M${x} -106 l-.6 -8 h8.2 l-.6 8 z" fill="#c8742e"/>`).join('')}
+    <circle cx="2" cy="-126" r="12" fill="#8a5a3c"/><path d="M-10 -130 Q2 -144 14 -130 Q4 -134 -10 -130 Z" fill="#1a060b"/>
+  </g>`);
+}
 // two-bone leg: hip to foot with knee bent forward
 function leg(hx,hy,fx,fy,L=34){
   const dx=fx-hx,dy=fy-hy,d=Math.min(Math.hypot(dx,dy),2*L-0.01),a=Math.atan2(dy,dx),b=Math.acos(d/(2*L));
@@ -138,7 +155,9 @@ function run(g,from,to,y,speed,dir,done,isBird,sc=1){
     g.setAttribute('transform',`translate(${x.toFixed(1)} ${y}) scale(${dir<0?-sc:sc} ${sc})`);
     const ang=(now-t0)/1000*speed/24;           // wheel turns with distance
     spk.forEach(s=>{s.style.transformBox='fill-box';s.style.transformOrigin='center';s.style.transform=`rotate(${((ang*57.3)%360).toFixed(1)}deg)`});
-    if(legF){const c=ang*0.9,cx=-6,cy=-26,R=13;
+    if(legF&&g.querySelector('.sl-walk')){const w=Math.sin((now-t0)/1000*7);
+      legF.setAttribute('d',`M0 -70 L${(w*14).toFixed(1)} -36 L${(w*20).toFixed(1)} 0`);legB.setAttribute('d',`M0 -70 L${(-w*14).toFixed(1)} -36 L${(-w*20).toFixed(1)} 0`)}
+    else if(legF){const c=ang*0.9,cx=-6,cy=-26,R=13;
       legF.setAttribute('d',leg(-18,-82,cx+R*Math.cos(c),cy+R*Math.sin(c)));
       legB.setAttribute('d',leg(-18,-82,cx+R*Math.cos(c+Math.PI),cy+R*Math.sin(c+Math.PI)))}
     if(p<1&&g.isConnected)requestAnimationFrame(f);else done();
@@ -148,18 +167,98 @@ function run(g,from,to,y,speed,dir,done,isBird,sc=1){
 let busy=false;
 function pass(kind){
   if(busy||document.hidden)return;busy=true;
-  const isAuto=kind?kind==='auto':Math.random()<.3,g=isAuto?auto():cyclist();
+  const r=Math.random(),k=kind||(r<.5?'cycle':r<.75?'auto':'boy'),isAuto=k==='auto',isBoy=k==='boy',g=isAuto?auto():isBoy?boy():cyclist();
   counter.before(g);
   const v=visible(),dir=Math.random()<.5?1:-1,pad=isAuto?160:110;
   const from=dir>0?v.x0-pad:v.x1+pad,to=dir>0?v.x1+pad:v.x0-pad;
   if(still){g.setAttribute('transform',`translate(${dir>0?250:950} 324) scale(${dir<0?-.85:.85} .85)`);
-    if(!isAuto){const legF=g.querySelector('.sl-legF'),legB=g.querySelector('.sl-legB');legF.setAttribute('d',leg(-18,-82,7,-26));legB.setAttribute('d',leg(-18,-82,-19,-26))}
+    if(isBoy){g.querySelector('.sl-legF').setAttribute('d','M0 -70 L4 -36 L6 0');g.querySelector('.sl-legB').setAttribute('d','M0 -70 L-4 -36 L-6 0')}
+    else if(!isAuto){const legF=g.querySelector('.sl-legF'),legB=g.querySelector('.sl-legB');legF.setAttribute('d',leg(-18,-82,7,-26));legB.setAttribute('d',leg(-18,-82,-19,-26))}
     return}
-  run(g,from,to,324,isAuto?230:95,dir,()=>{g.remove();busy=false;schedule()},false,.85);
+  run(g,from,to,324,isAuto?230:isBoy?55:95,dir,()=>{g.remove();busy=false;schedule()},false,.85);
 }
 function schedule(){setTimeout(()=>pass(),9000+Math.random()*14000)}
 setTimeout(()=>pass('cycle'),2500);
 
-window.SC_STREET_PREVIEW=h=>{forced=h;applyTime()};
+
+/* ---------- street dog: naps, wakes up and wags when music plays ---------- */
+/* footpath on both sides of the shop, at the level the walkers and riders use */
+counter.before(mk(`<rect x="-3000" y="324" width="3140" height="110" fill="#1f0a10"/><rect x="1060" y="324" width="3140" height="110" fill="#1f0a10"/>
+  <rect x="-3000" y="324" width="3140" height="4" fill="#4a2230"/><rect x="1060" y="324" width="3140" height="4" fill="#4a2230"/>
+  ${Array.from({length:40},(_,i)=>{const x=-2960+i*80;return x>130&&x<1060?'':`<rect x="${x}" y="340" width="40" height="2" fill="#3a1a24"/>`}).join('')}`));
+const dog=mk(`<g transform="translate(70 324)">
+  <ellipse cx="0" cy="-12" rx="30" ry="12" fill="#a0672e"/><ellipse cx="6" cy="-10" rx="14" ry="6" fill="#c98a4b"/>
+  <path class="sl-dtail" d="M-28 -14 Q-44 -20 -46 -8" stroke="#a0672e" stroke-width="6" fill="none" stroke-linecap="round"/>
+  <g class="sl-dhead"><ellipse cx="32" cy="-12" rx="13" ry="10" fill="#a0672e"/><path d="M26 -20 L22 -6 L30 -10 Z" fill="#6b3a1f"/><circle cx="44" cy="-12" r="2.6" fill="#1a060b"/>
+    <path class="sl-deye" d="M33 -15 q3 2 6 0" stroke="#1a060b" stroke-width="1.6" fill="none"/></g>
+  <text class="sl-z" x="40" y="-30" font-size="14" fill="#f7e8c6" font-family="Mukta,sans-serif">z</text>
+</g>`);
+counter.before(dog);
+css.textContent+=`
+.sl-dhead{transition:transform .5s;transform-box:fill-box;transform-origin:0% 100%}
+.sl-awake .sl-dhead{transform:translate(2px,-10px) rotate(-12deg)}
+.sl-awake .sl-dtail{animation:sl-wag .35s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:100% 0%}
+@keyframes sl-wag{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+.sl-z{animation:sl-zz 2.4s ease-in-out infinite}.sl-awake .sl-z{display:none}
+@keyframes sl-zz{0%{opacity:0;transform:translate(0,0)}50%{opacity:1}100%{opacity:0;transform:translate(6px,-12px)}}
+.sl-drip{animation:sl-fall 1.1s linear infinite}
+@keyframes sl-fall{0%{transform:translateY(0);opacity:.9}90%{opacity:.9}100%{transform:translateY(128px);opacity:0}}
+.sl-splash{transform-box:fill-box;transform-origin:center bottom;animation:sl-splat 1.1s ease-out infinite}
+@keyframes sl-splat{0%{transform:scale(.2);opacity:0}20%{opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.sl-boat{animation:sl-rock 1.6s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center bottom}
+@keyframes sl-rock{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.sl-fly{animation:sl-drift ease-in-out infinite alternate}
+@keyframes sl-drift{0%{transform:translate(0,0);opacity:.2}50%{opacity:1}100%{transform:translate(var(--dx),var(--dy));opacity:.3}}
+.sl-flame{transform-box:fill-box;transform-origin:center bottom;animation:sl-flick .5s ease-in-out infinite alternate}
+@keyframes sl-flick{from{transform:scale(.85,1)}to{transform:scale(1.05,1.15)}}
+@media(prefers-reduced-motion:reduce){.sl-awake .sl-dtail,.sl-z,.sl-drip,.sl-splash,.sl-boat,.sl-fly,.sl-flame{animation:none}}`;
+if(window.SC&&SC.on)SC.on('state',st=>{dog.classList.toggle('sl-awake',st===1)});
+
+/* ---------- rain: drips and splashes off the awning, a paper boat ---------- */
+const wet=mk('');wet.style.display='none';svg.append(wet);
+{let h='';for(let i=0;i<14;i++){const x=150+i*66+(i%3)*9,d=(i*0.37)%1.1;
+  h+=`<line class="sl-drip" x1="${x}" y1="198" x2="${x}" y2="206" stroke="#bcd7ff" stroke-width="2" stroke-linecap="round" style="animation-delay:-${d.toFixed(2)}s"/>`;
+  h+=`<path class="sl-splash" d="M${x-8} 330 q4 -8 8 0 q4 -8 8 0" fill="none" stroke="#bcd7ff" stroke-width="1.6" style="animation-delay:-${d.toFixed(2)}s"/>`}
+ for(let i=0;i<10;i++){const x=175+i*92;h+=`<path class="sl-splash" d="M${x-6} 80 q3 -6 6 0 q3 -6 6 0" fill="none" stroke="#bcd7ff" stroke-width="1.4" style="animation-delay:-${(i*.29).toFixed(2)}s"/>`}
+ wet.innerHTML=h}
+let boatT=0;
+function boatPass(){
+  if(!rainOn()||still||document.hidden)return;
+  const g=mk(`<g class="sl-boat"><path d="M-18 0 L18 0 L12 8 L-12 8 Z" fill="#f7e8c6"/><path d="M-10 0 L0 -16 L10 0 Z" fill="#ffffff"/><path d="M-26 9 H26" stroke="#bcd7ff" stroke-width="2" opacity=".7"/></g>`);
+  counter.before(g);const v=visible();run(g,v.x0-40,v.x1+40,322,40,1,()=>g.remove());
+}
+function rainSync(){const on=rainOn();wet.style.display=on?'':'none';clearInterval(boatT);if(on){boatPass();boatT=setInterval(boatPass,24000)}}
+{const rb=document.getElementById('rain');if(rb)new MutationObserver(rainSync).observe(rb,{attributes:true,attributeFilter:['aria-pressed']})}
+
+/* ---------- lightning: a bolt in the sky and the shop lights flicker ---------- */
+const glow=svg.querySelector('rect[fill="url(#glow)"]'),bulbs=document.getElementById('lights');
+function bolt(near){
+  if(still)return;const v=visible(),x=v.x0+80+Math.random()*(v.x1-v.x0-160);let d=`M${x.toFixed(0)} 0`,cx=x,cy=0;
+  while(cy<(near?150:100)){cx+=Math.random()*36-18;cy+=14+Math.random()*16;d+=` L${cx.toFixed(0)} ${cy.toFixed(0)}`}
+  const g=mk(`<path d="${d}" stroke="#ffffff" stroke-width="${near?5:3}" fill="none" stroke-linejoin="round" opacity=".95"/><path d="${d}" stroke="#bcd7ff" stroke-width="${near?14:8}" fill="none" opacity=".35"/>`);
+  skyLayer.append(g);setTimeout(()=>g.remove(),near?260:180);
+  const fl=[[0,.35],[90,1],[160,.25],[260,1]];fl.forEach(([t,o])=>setTimeout(()=>{if(glow)glow.style.opacity=o;if(bulbs)bulbs.style.opacity=o},t));
+}
+if(window.SC&&SC.on)SC.on('thunder',e=>bolt(e&&e.near));
+
+/* ---------- fireflies (summer nights) and diyas (around Diwali) ---------- */
+const flies=mk('');svg.append(flies);
+const diyas=mk('');svg.append(diyas);
+const DIWALI=['2026-11-08','2027-10-29','2028-10-17','2029-11-05','2030-10-26'];   // Lakshmi Puja, Drik Panchang
+function seasonal(force){
+  const now=new Date(),h=forced??now.getHours(),m=now.getMonth(),night=h>=19||h<6;
+  const summer=force==='summer'||(m>=3&&m<=8);
+  flies.innerHTML=(night&&summer)?Array.from({length:12},(_,i)=>{const x=(i*97)%1180+10,y=60+(i*53)%240,dx=(i%2?1:-1)*(18+i*3),dy=(i%3-1)*16;
+    return `<circle class="sl-fly" cx="${x}" cy="${y}" r="2.6" fill="#e9ff8a" style="--dx:${dx}px;--dy:${dy}px;animation-duration:${3+i%4}s;filter:drop-shadow(0 0 4px #e9ff8a)"/>`}).join(''):'';
+  const today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
+  const diwali=force==='diwali'||DIWALI.some(d=>{const t=Date.parse(d);return Math.abs(today-t)<=2*864e5});
+  diyas.innerHTML=diwali?Array.from({length:15},(_,i)=>{const x=190+i*58;
+    return `<g transform="translate(${x} 80)"><path d="M-10 0 Q0 9 10 0 Z" fill="#b5562b"/><path d="M-10 0 H10" stroke="#ffb627" stroke-width="2"/>
+      <path class="sl-flame" d="M0 -1 Q-4 -7 0 -14 Q4 -7 0 -1 Z" fill="#ffcf3a" style="animation-delay:-${(i*.13).toFixed(2)}s;filter:drop-shadow(0 0 4px #ffb627)"/></g>`}).join(''):'';
+}
+seasonal();setInterval(seasonal,600000);
+window.SC_STREET_SEASON=k=>seasonal(k);
+
+window.SC_STREET_PREVIEW=h=>{forced=h;applyTime();seasonal()};
 window.SC_STREET_PASS=k=>{busy=false;pass(k)};
 })();

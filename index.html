@@ -435,16 +435,24 @@ function frame(){cx.clearRect(0,0,cv.width,cv.height);cx.strokeStyle='rgba(190,2
  for(const d of drops){cx.moveTo(d.x,d.y);cx.lineTo(d.x-3,d.y+d.l);d.y+=d.v;d.x-=.6;if(d.y>cv.height){d.y=-20;d.x=Math.random()*cv.width*1.1}}
  cx.stroke();raf=requestAnimationFrame(frame)}
 function noiseBuf(c,sec){const b=c.createBuffer(1,c.sampleRate*sec,c.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){const w=Math.random()*2-1;l=(l+.02*w)/1.02;d[i]=l*3.5+w*.08}return b}
-function thunder(){if(!ac)return;const n=ac.createBufferSource();n.buffer=noiseBuf(ac,4);const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=180;const g=ac.createGain(),t=ac.currentTime;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.9,t+.15);g.gain.exponentialRampToValueAtTime(.001,t+3.8);n.connect(f).connect(g).connect(rainG);n.start();
- const fl=$('flash');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){fl.style.transition='none';fl.style.opacity=.35;requestAnimationFrame(()=>{fl.style.transition='opacity .6s';fl.style.opacity=0})}
- thT=setTimeout(thunder,14000+Math.random()*16000)}
+function thunder(){if(!ac)return;
+ /* lightning first (flash + bolt via the 'thunder' event), then the sound arrives a moment later */
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches,fl=$('flash'),near=Math.random()<.4;
+ const flash=(o)=>{if(still)return;fl.style.transition='none';fl.style.opacity=o;requestAnimationFrame(()=>{fl.style.transition='opacity .5s';fl.style.opacity=0})};
+ flash(near?.5:.3);setTimeout(()=>flash(near?.35:.18),180);emit('thunder',{near});
+ setTimeout(()=>{const t=ac.currentTime;
+  if(near){const c=ac.createBufferSource();c.buffer=noiseBuf(ac,1);const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=900;const cg=ac.createGain();
+   cg.gain.setValueAtTime(.0001,t);cg.gain.exponentialRampToValueAtTime(1.2,t+.02);cg.gain.exponentialRampToValueAtTime(.001,t+.6);c.connect(hp).connect(cg).connect(rainG);c.start()}
+  const n=ac.createBufferSource();n.buffer=noiseBuf(ac,5);const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value=near?220:150;const g=ac.createGain();
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(near?1.4:.9,t+.2);g.gain.linearRampToValueAtTime(near?.7:.5,t+1.2);g.gain.exponentialRampToValueAtTime(.001,t+4.6);
+  n.connect(f).connect(g).connect(rainG);n.start()},near?250:900+Math.random()*900);
+ thT=setTimeout(thunder,7000+Math.random()*11000)}
 $('rain').addEventListener('click',()=>{const on=$('rain').getAttribute('aria-pressed')!=='true';$('rain').setAttribute('aria-pressed',on);$('rainTxt').textContent=on?'on':'off';
  if(on){sizeCv();drops=Array.from({length:140},()=>({x:Math.random()*cv.width,y:Math.random()*cv.height,l:10+Math.random()*14,v:7+Math.random()*6}));
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)frame();
   try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();rainG=ac.createGain();rainG.gain.value=.25;rainG.connect(ac.destination);
    const s=ac.createBufferSource();s.buffer=noiseBuf(ac,3);s.loop=true;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=400;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6000;s.connect(hp).connect(lp).connect(rainG);s.start();rainG.src=s;
-   thT=setTimeout(thunder,4000)}catch(e){}}
+   thT=setTimeout(thunder,2500)}catch(e){}}
  else{cancelAnimationFrame(raf);cx.clearRect(0,0,cv.width,cv.height);clearTimeout(thT);try{rainG.gain.setTargetAtTime(0,ac.currentTime,.3);const s=rainG.src;setTimeout(()=>s.stop(),1500)}catch(e){}}});
 
 
