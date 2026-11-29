@@ -351,8 +351,8 @@ function wall(f){f=(f||'').toLowerCase().trim();
  if(!f)$('wall').insertAdjacentHTML('afterbegin',`<div class="wall"><button class="cas mix" data-si="-1"><span class="reel"></span><span><b>My mixtape</b><small>Your saved songs</small></span></button></div>`);
  mark();emit('wall')}
 function shelf(si){if(si>=0&&!SG[si])return;st.sel=si;const g=si<0?{n:'My mixtape',hi:'मेरी कैसेट',b:fav.length?'Your saved songs and sets. Stored on this device only.':'Tap the heart on any song or set to add it here.'}:SG[si];$('shelfT').textContent=g.n;$('shelfS').textContent=g.hi;$('shelfB').textContent=g.b||'';$('story').hidden=!g.story;if(g.story)$('story').href=g.story;
- if(si>=0&&location.hash!=='#'+g.slug)try{history.replaceState(null,'','#'+g.slug)}catch(e){}
- {const w=$('wa');w.href=w.dataset.base+encodeURIComponent(location.href)}
+ /* share link points at this singer; the address bar is only changed when the visitor picks a singer */
+ {const w=$('wa');w.href=w.dataset.base+encodeURIComponent(location.origin+location.pathname+(si>=0?'#'+g.slug:''))}
  $('shelf').innerHTML=(si<0?favItems():items(si)).map((t,n)=>`<li><a class="trk" data-i="${t.i}" href="#"><span class="n">${t.jb?'∞':'♪'}</span><span><b>${t.t}</b><small>${t.jb?'Non-stop set'+(t.n?' · '+t.n+' songs':''):t.film+' · '+t.y+(t.w?' · '+t.w:'')}</small></span></a><button class="fav" data-f="${t.i}" aria-label="Save to my mixtape" aria-pressed="${fav.includes(t.id)}"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 5.2 3 1.6-1.9 3.1-3 5.2-3 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg></button></li>`).join('');mark();emit('shelf',si)}
 function mark(){document.querySelectorAll('.trk').forEach(a=>a.classList.toggle('on',+a.dataset.i===st.idx));
  document.querySelectorAll('.cas').forEach(c=>c.classList.toggle('on',+c.dataset.si===(st.sel<0?-1:ALL[st.idx].si)))}
@@ -377,7 +377,7 @@ document.addEventListener('click',e=>{
  if(e.target.closest('#sleep')){const opts=[0,15,30,60];st.sl=opts[(opts.indexOf(st.sl||0)+1)%4];clearTimeout(st.slT);$('sleep').textContent=st.sl?'Zz '+st.sl+'m':'Zz';$('sleep').setAttribute('aria-pressed',!!st.sl);if(st.sl)st.slT=setTimeout(()=>{if(st.ready)st.yt.pauseVideo();$('sleep').textContent='Zz';$('sleep').setAttribute('aria-pressed',false);st.sl=0},st.sl*60000);return}
  if(e.target.closest('#copy')){navigator.clipboard?.writeText(location.href.split('#')[0]).then(()=>{$('copy').textContent='Link copied'}).catch(()=>{$('copy').textContent='Copy failed'});return}
  const c=e.target.closest('.cas');if(c&&+c.dataset.si<0){shelf(-1);const f=favItems()[0];if(f){if(st.link){st.idx=f.i;show();blocked()}else load(f.i,true)}$('shelfBand').scrollIntoView({behavior:'smooth',block:'start'});return}
- if(c){const si=+c.dataset.si,f=items(si)[0];shelf(si);if(st.station!=='all'&&SG[si].e!==st.station)setStation('all');if(st.link){st.idx=f.i;show();blocked()}else load(f.i,true);$('shelfBand').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(c){const si=+c.dataset.si,f=items(si)[0];try{history.replaceState(null,'','#'+SG[si].slug)}catch(e){}shelf(si);if(st.station!=='all'&&SG[si].e!==st.station)setStation('all');if(st.link){st.idx=f.i;show();blocked()}else load(f.i,true);$('shelfBand').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(e.target.closest('#play')){e.preventDefault();if(st.link){blocked();return}if(!st.ready)return;st.playing?st.yt.pauseVideo():st.yt.playVideo();return}
  if(e.target.closest('#next'))step(1);
  if(e.target.closest('#fwd')&&st.ready&&!st.link)st.yt.seekTo((st.yt.getCurrentTime()||0)+240,true);
