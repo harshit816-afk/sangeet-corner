@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="author" content="Papa Chole">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Insta post maker · Sangeet Corner</title>
@@ -235,7 +236,7 @@ function draw(cv,t,d,f){
   /* footer */
   ctx.textAlign='center';ctx.fillStyle=C.cream;ctx.font='600 34px Mukta, sans-serif';
   const fy=story?H-120:H-48;
-  ctx.fillText('Sangeet Corner · sangeet-corner.netlify.app',W/2,fy);
+  ctx.fillText('Sangeet Corner · by Papa Chole',W/2,fy);
   if(story){ctx.fillStyle=C.gold;ctx.font='800 36px Mukta, sans-serif';ctx.fillText('Link in bio · roz ek naya purana gaana',W/2,fy-70)}
   ctx.textAlign='left';
 }
@@ -288,5 +289,6 @@ Promise.all([loadData(),fontsReady()]).then(()=>{
 }).catch(e=>status('Could not load data: '+e.message+(location.protocol==='file:'?' (open this page through a web server, not as a file)':'')));
 })();
 </script>
+<p style="text-align:center;font:16px 'Yatra One',serif;color:#ffb627;padding:16px">Designed by Papa Chole</p>
 </body>
 </html>

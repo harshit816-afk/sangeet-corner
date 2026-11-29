@@ -1,5 +1,7 @@
 # Sangeet Corner · संगीत कॉर्नर
 
+**Designed by Papa Chole.** © 2026 Papa Chole. All rights reserved, see [LICENSE](LICENSE).
+
 Retro Hindi songs radio: a 2000s cassette shop with 26 classic singers, from Rafi and Lata to Kishore, Kumar Sanu and Arijit. Rain mood included.
 
 ## Pages
@@ -32,3 +34,7 @@ The player only works on a real web address (Netlify, GitHub Pages). Opened as a
 ## Credits
 
 Recordings belong to their labels and stream through YouTube's embedded player. This site hosts no audio.
+
+## Credit
+
+Designed by Papa Chole. The credit on the radio and on every page must stay visible; the radio restores it if it is removed or hidden. See [LICENSE](LICENSE).

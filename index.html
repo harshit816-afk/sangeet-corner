@@ -9,6 +9,8 @@
 <meta property="og:description" content="A night-time cassette shop radio with classic Hindi songs from the 50s to today. Rain mood included.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#24090f">
+<meta name="author" content="Papa Chole">
+<meta name="copyright" content="© 2026 Papa Chole">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -129,6 +131,9 @@ a.rainbtn{text-decoration:none}
 .story-card .go{margin-left:auto;font-weight:800;white-space:nowrap}
 .story-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 #story{color:var(--gold);font-weight:600}
+/* designer credit: kept visible by keepCredit() in the main script */
+.credit{margin:0;padding:18px max(5vw,16px) 0;background:#1a060b;text-align:center;font-family:"Yatra One",serif;font-size:18px;color:var(--gold)}
+.credit b{font-weight:400;color:var(--pink)}
 footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;background:#1a060b}
 @media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.radio{grid-template-columns:1fr}.grill{min-height:56px}.grid,.about{grid-template-columns:1fr}.tv{width:100%}.screen{width:100%}.screen iframe{width:100%}}
@@ -172,7 +177,7 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
 
 <div class="deck">
   <div class="radio">
-    <div class="grill"><span>Murphy-ish 2004</span></div>
+    <div class="grill"><span id="plate">Papa Chole · 2026</span></div>
     <div class="face">
       <div class="dial" id="dial"><div class="ticks"></div><div class="needle" id="needle"></div></div>
       <div class="lcd" aria-live="polite"><b id="nowT">Tuning…</b><i id="nowS">Pick a station or press play</i></div>
@@ -228,6 +233,7 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
 </section>
 
 <div id="support"></div>
+<p class="credit" id="credit">Designed by <b>Papa Chole</b></p>
 <footer>Recordings belong to their labels (Saregama, Sony Music, T-Series, Tips, YRF, Universal, Zee Music, Times Music, Ishtar) and play through YouTube. This page hosts no audio.</footer>
 
 <script>
@@ -327,6 +333,21 @@ try{const v=localStorage.getItem('sc-era');if(ERAS.some(x=>x[0]===v))st.station=
  const sro=new ResizeObserver(fit);sro.observe($('scene'));fit();}
 
 {const w=$('wa');w.dataset.base=w.getAttribute('href')}
+/* Designer credit. The radio restores it if it is removed, emptied or hidden.
+   © 2026 Papa Chole. Removing or hiding this credit breaks the licence (see LICENSE). */
+const CREDIT='Papa Chole';
+function keepCredit(){
+ let c=$('credit');const f=document.querySelector('footer');
+ if(!c&&f){c=document.createElement('p');c.id='credit';f.before(c)}
+ if(c){if(!c.textContent.includes('Designed by '+CREDIT)){c.className='credit';c.innerHTML='Designed by <b></b>';c.querySelector('b').textContent=CREDIT}
+  c.removeAttribute('hidden');c.style.cssText='display:block!important;visibility:visible!important;opacity:1!important;position:static!important;transform:none!important;clip-path:none!important';
+  const cs=getComputedStyle(c);if(parseFloat(cs.fontSize)<12)c.style.fontSize='18px'}
+ const p=$('plate');if(p&&!p.textContent.includes(CREDIT))p.textContent=CREDIT+' · 2026';
+ if(!document.querySelector('meta[name=author]')){const m=document.createElement('meta');m.name='author';m.content=CREDIT;document.head.append(m)}
+}
+keepCredit();
+new MutationObserver(()=>{const c=$('credit');if(!c||!c.textContent.includes('Designed by '+CREDIT)||c.style.display==='none'||c.hidden||!$('plate')||!$('plate').textContent.includes(CREDIT))keepCredit()}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['style','class','hidden'],characterData:true});
+setInterval(keepCredit,4000);
 /* plug-in bus: feature scripts in /features listen with SC.on(name,fn) */
 const BUS={};function emit(n,a){(BUS[n]||[]).forEach(f=>{try{f(a)}catch(e){console.error('[SC]',n,e)}})}
 /* era dial */
