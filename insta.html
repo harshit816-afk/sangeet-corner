@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Insta post maker · Sangeet Corner</title>
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:ital,wght@0,400;0,600;0,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#24090f;--bg2:#33101a;--ink:#fbeedd;--soft:#d9b9a8;--gold:#ffb627;--pink:#ff3d7f;--cream:#f7e8c6;--wood:#6e3a1f;--line:#5a2230}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip;padding:16px max(4vw,12px) 40px}
+h1{font-family:"Yatra One",serif;color:var(--gold);font-weight:400;font-size:28px;margin:0 0 4px}
+h2{font-family:"Yatra One",serif;color:var(--gold);font-weight:400;font-size:21px;margin:22px 0 8px}
+p{color:var(--soft);margin:0 0 14px;max-width:70ch}
+a{color:inherit}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+button{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);cursor:pointer}
+button.go{background:var(--gold);color:#3a1608;border-color:var(--gold);font-weight:800}
+button[aria-pressed=true]{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:800}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=date]{min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+.ig-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.ig-bar label{display:flex;align-items:center;gap:8px;color:var(--soft)}
+.ig-main{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;align-items:start}
+@media (min-width:900px){.ig-main{grid-template-columns:minmax(0,560px) minmax(0,1fr)}}
+.ig-stage{background:#1a060b;border-radius:12px;padding:10px;box-shadow:inset 0 0 0 1px var(--line);display:flex;justify-content:center}
+#cv{display:block;width:100%;height:auto;max-width:540px;border-radius:6px}
+#cv.story{max-width:min(100%,360px)}
+textarea{width:100%;min-height:230px;font:15px/1.5 Mukta,system-ui,sans-serif;background:var(--bg2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical}
+#status{font-weight:600;color:var(--soft);min-height:1.5em}
+.ig-week{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x proximity}
+.ig-th{flex:none;width:132px;padding:6px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);text-align:left;cursor:pointer;scroll-snap-align:start;min-height:44px;display:flex;flex-direction:column;gap:4px;line-height:1.25}
+.ig-th[aria-current=true]{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.ig-th canvas{width:100%;height:auto;border-radius:4px;display:block}
+.ig-th b{font-size:13px;color:var(--gold)}
+.ig-th span{font-size:13px;color:var(--ink);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#shadow{display:none}
+@media (max-width:420px){.ig-bar button{flex:1 1 auto}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<h1>Insta post maker</h1>
+<p>Owner tool. Makes an Instagram post of the radio’s “Gaana of the day” for any date. Data is read live from <a href="./">index.html</a>, so the pick is the same one the radio shows.</p>
+
+<div class="ig-bar">
+  <label>Date <input type="date" id="day"></label>
+  <button type="button" id="today">Today</button>
+  <button type="button" id="fSquare" aria-pressed="true">Square 1080×1080</button>
+  <button type="button" id="fStory" aria-pressed="false">Story 1080×1920</button>
+</div>
+<div id="status" aria-live="polite">Loading data…</div>
+
+<div class="ig-main">
+  <div class="ig-stage"><canvas id="cv" width="1080" height="1080" role="img" aria-label="Post preview"></canvas></div>
+  <div>
+    <div class="ig-bar">
+      <button type="button" class="go" id="dl" disabled>Download PNG</button>
+      <button type="button" id="copy" disabled>Copy caption</button>
+    </div>
+    <label for="cap" style="color:var(--soft)">Caption (you can edit it before copying)</label>
+    <textarea id="cap" spellcheck="false"></textarea>
+  </div>
+</div>
+
+<h2>Next 7 days</h2>
+<p>Tap a day to open it, then download and copy. Same format as above.</p>
+<div class="ig-week" id="week"></div>
+
+<!-- hidden slots so feature files that add songs (SC.add) run here exactly as on the radio -->
+<div id="shadow" aria-hidden="true"><div id="onthisday"></div><div id="moods"></div><div id="duets"></div><div id="composers"></div><div id="chapters"></div></div>
+
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const W=1080,FMT={square:1080,story:1920};
+const C={bg:'#24090f',bg2:'#33101a',gold:'#ffb627',pink:'#ff3d7f',cream:'#f7e8c6',cream2:'#e9d3a2',edge:'#3e1d0d',ink:'#3a1608',wood:'#6e3a1f',soft:'#5a2a12'};
+let SG=[],fmt='square',day='',cur=null;
+const status=s=>{$('status').textContent=s};
+
+/* ---------- data: same build as index.html ---------- */
+function loadScript(src){return new Promise(res=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=res;document.head.append(s)})}
+async function loadData(){
+  const html=await (await fetch('index.html',{cache:'no-store'})).text();
+  const m=html.match(/const SG=(\[[\s\S]*?\]);\s*\r?\n[\s\S]*?const ALL/);
+  if(!m)throw new Error('Could not find "const SG=[ … ];" in index.html');
+  SG=new Function('return '+m[1])();
+  const ALL=[];
+  SG.forEach((g,si)=>{g.si=si;(g.sets||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,jb:1,t:x[0],id:x[1],alt:x[2]||'',n:x[3]||0}));
+    (g.songs||[]).forEach(x=>ALL.push({si,e:g.e,singer:g.n,t:x[0],film:x[1],y:x[2],w:x[3],id:x[4],alt:x[5]||''}))});
+  ALL.forEach((t,i)=>{t.i=i;t.alts=t.alt.split(',').filter(Boolean)});
+  const BUS={};
+  window.SC={SG,ALL,st:{station:'all',idx:0,playing:false,ready:false,link:true,sel:7,custom:null,customName:'',shuffle:false},ERAS:[],$,
+    on:(n,f)=>{(BUS[n]=BUS[n]||[]).push(f)},emit(){},
+    add(o){const t=Object.assign({si:-2,e:'',singer:'',t:'',film:'',y:'',w:'',alt:''},o);const g=SG.find(x=>x.n===t.singer);if(g&&t.si===-2){t.si=g.si;t.e=t.e||g.e}t.i=ALL.length;t.alts=(t.alt||'').split(',').filter(Boolean);ALL.push(t);return t},
+    load(){},step(){},show(){},shelf(){},items:si=>ALL.filter(t=>t.si===si),queue:()=>ALL,setStation(){},url:t=>'https://www.youtube.com/watch?v='+t.id,
+    setQueue(){},play(){},seek(){},time:()=>0,isLink:()=>true};
+  /* the radio's plug-in scripts, in its order, up to and including the Gaana of the day */
+  const srcs=[...html.matchAll(/<script\s+src="([^"]+)"[^>]*><\/script>/g)].map(x=>x[1]);
+  const k=srcs.indexOf('features/sotd.js');
+  const list=k<0?['features/sotd.js']:srcs.slice(0,k+1);
+  for(const s of list)await loadScript(s);
+  if(!window.SC_SOTD)throw new Error('features/sotd.js did not expose SC_SOTD');
+}
+
+/* ---------- helpers ---------- */
+const pad=n=>String(n).padStart(2,'0');
+function addDays(d,n){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d),x=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]+n));return x.getUTCFullYear()+'-'+pad(x.getUTCMonth()+1)+'-'+pad(x.getUTCDate())}
+function dateLabel(d,opt){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(d);return new Date(Date.UTC(+m[1],+m[2]-1,+m[3])).toLocaleDateString('en-GB',Object.assign({timeZone:'UTC'},opt))}
+const slugify=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const singerSlug=t=>{const g=SG[t.si];return g&&g.slug?g.slug:slugify(t.singer)};
+const tag=s=>'#'+String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
+const pickFor=d=>window.SC_SOTD.pick(d);
+const noteFor=t=>window.SC_SOTD.note?window.SC_SOTD.note(t):(window.SC_SOTD.notes[t.id]||'');
+
+/* ---------- caption ---------- */
+function caption(t,d){
+  const note=noteFor(t);
+  const who=t.singer||'';
+  const film=t.film?`${t.film}${t.y?' ('+t.y+')':''}`:'';
+  const lines=[
+    `Aaj ka gaana: “${t.t}” 🎶 ${who} ki awaaz${film?', film '+film:''}. ${note} Ek baar sun ke dekho, dil khush ho jayega.`,
+    `Aaj Sangeet Corner pe baj raha hai “${t.t}” 📻 ${who} ka yeh gaana${film?' '+film+' se':''} kabhi purana nahi hota. ${note}`,
+    `Chai ready hai? Toh aaj suniye “${t.t}”, ${who} ki awaaz mein ☕ ${note} Yaadein taaza ho jayengi.`,
+    `Aaj ki pasand: “${t.t}” ✨ ${note} ${who}${film?' aur '+film:''} — ekdum classic.`];
+  const intro=lines[hash(d)%lines.length].replace(/\s+/g,' ').trim();
+  const meta=['🎤 '+who,t.film?'🎬 '+t.film:'',t.y?'📅 '+t.y:''].filter(Boolean).join(' · ');
+  const link='https://sangeet-corner.netlify.app/#'+singerSlug(t);
+  const era={g:['#goldenera','#blackandwhiteclassics'],r:['#70s80sbollywood','#retrobollywood'],n:['#90sbollywood','#90ssongs'],m:['#2000sbollywood','#bollywoodsongs']}[(SG[t.si]||{}).e||t.e]||['#retrobollywood'];
+  const decade=t.y&&+t.y>1900?['#'+String(Math.floor(+t.y/10)*10).slice(2)+'ssongs']:[];
+  const tags=[...new Set(['#oldisgold','#puranegaane','#aajkagaana',tag(who),...(t.film?[tag(t.film)+'songs']:[]),...era,...decade,'#hindisongs','#bollywoodclassics','#sangeetcorner'])].filter(x=>x.length>2).slice(0,12);
+  return `${intro}\n\n${meta}\n\nSuniye poora radio: ${link}\n\n${tags.join(' ')}`;
+}
+
+/* ---------- drawing ---------- */
+function wrap(ctx,text,max){
+  const words=String(text||'').split(/\s+/).filter(Boolean),out=[];let line='';
+  for(let w of words){
+    while(ctx.measureText(w).width>max&&w.length>1){ /* break a very long word */
+      let k=w.length;while(k>1&&ctx.measureText((line?line+' ':'')+w.slice(0,k)).width>max)k--;
+      if(k<=1&&line){out.push(line);line='';continue}
+      out.push((line?line+' ':'')+w.slice(0,k));line='';w=w.slice(k)}
+    const test=line?line+' '+w:w;
+    if(ctx.measureText(test).width<=max)line=test;else{if(line)out.push(line);line=w}}
+  if(line)out.push(line);return out}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
+function lights(ctx,y0,sag,n,seed){
+  ctx.save();ctx.strokeStyle='rgba(30,10,6,.9)';ctx.lineWidth=4;
+  const pt=u=>[ -20+u*(W+40), y0+sag*4*u*(1-u)];
+  ctx.beginPath();for(let i=0;i<=60;i++){const [x,y]=pt(i/60);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}ctx.stroke();
+  for(let i=1;i<n;i++){const u=i/n,[x,y]=pt(u),col=(i+seed)%2?C.pink:C.gold;
+    ctx.strokeStyle='rgba(30,10,6,.9)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+14);ctx.stroke();
+    const g=ctx.createRadialGradient(x,y+28,2,x,y+28,46);g.addColorStop(0,col+'aa');g.addColorStop(1,col+'00');
+    ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y+28,46,0,7);ctx.fill();
+    ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y+28,13,0,7);ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.arc(x-4,y+24,4,0,7);ctx.fill()}
+  ctx.restore()}
+function reel(ctx,x,y,r,a){
+  ctx.save();ctx.fillStyle='#2b1008';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+  ctx.fillStyle=C.cream;ctx.beginPath();ctx.arc(x,y,r*.55,0,7);ctx.fill();
+  ctx.fillStyle='#2b1008';for(let i=0;i<6;i++){const t=a+i*Math.PI/3;ctx.beginPath();ctx.arc(x+Math.cos(t)*r*.34,y+Math.sin(t)*r*.34,r*.09,0,7);ctx.fill()}
+  ctx.beginPath();ctx.arc(x,y,r*.14,0,7);ctx.fill();ctx.restore()}
+
+function draw(cv,t,d,f){
+  const H=FMT[f],story=f==='story';cv.width=W;cv.height=H;
+  const ctx=cv.getContext('2d');
+  /* ground */
+  const g=ctx.createRadialGradient(W/2,H*.45,80,W/2,H*.45,H*.8);g.addColorStop(0,'#3a1019');g.addColorStop(1,C.bg);
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle='rgba(255,182,39,.05)';for(let x=0;x<W;x+=36)ctx.fillRect(x,0,2,H); /* faint awning stripes */
+  lights(ctx,18,story?120:90,story?11:10,0);
+  if(story)lights(ctx,H-250,-100,11,1);
+
+  /* layout of the J-card */
+  const cw=story?920:900,cx=(W-cw)/2,padX=54,iw=cw-padX*2;
+  const parts=[];let h=48;
+  ctx.font='800 30px Mukta, sans-serif';
+  let lab=('Aaj ka gaana · '+dateLabel(d,{weekday:'long',day:'numeric',month:'long',year:'numeric'})).toUpperCase();
+  let ls=4;try{ctx.letterSpacing=ls+'px'}catch(e){}
+  let labSize=30;while(labSize>20&&ctx.measureText(lab).width>iw){labSize-=1;ctx.font=`800 ${labSize}px Mukta, sans-serif`}
+  parts.push({y:h,kind:'lab',size:labSize,text:lab});h+=labSize+34; /* dashed rule */
+  const ruleY=h-14;h+=20;
+  try{ctx.letterSpacing='0px'}catch(e){}
+  /* title: biggest size that fits in 3 lines (4 for story) */
+  const maxL=story?4:3;let ts=story?120:104,tl;
+  for(;;){ctx.font=`${ts}px "Yatra One", serif`;tl=wrap(ctx,t.t,iw);if(tl.length<=maxL||ts<=52)break;ts-=4}
+  const tlh=Math.round(ts*1.14);
+  tl.forEach((s,i)=>parts.push({y:h+ts*.9+i*tlh,kind:'title',size:ts,text:s}));h+=tl.length*tlh+18;
+  ctx.font='800 38px Mukta, sans-serif';
+  const ml=wrap(ctx,[t.singer,t.film,t.y].filter(Boolean).join(' · '),iw);
+  ml.forEach((s,i)=>parts.push({y:h+34+i*48,kind:'meta',text:s}));h+=ml.length*48+18;
+  const note=noteFor(t);
+  ctx.font='italic 400 34px Mukta, sans-serif';
+  const nl=note?wrap(ctx,note,iw):[];
+  nl.forEach((s,i)=>parts.push({y:h+32+i*46,kind:'note',text:s}));h+=nl.length*46+(nl.length?24:0);
+  const reelY=h+70;h+=150;
+  const ch=h;
+  /* vertical placement */
+  const topSafe=story?420:190,botSafe=story?H-330:H-110;
+  let cy=Math.round(topSafe+Math.max(0,(botSafe-topSafe-ch)/2));
+  if(cy+ch>botSafe)cy=Math.max(story?300:150,botSafe-ch);
+
+  if(story){const hy=Math.min(310,cy-90);ctx.fillStyle=C.gold;ctx.font='92px "Yatra One", serif';ctx.textAlign='center';
+    ctx.shadowColor='rgba(255,182,39,.45)';ctx.shadowBlur=30;ctx.fillText('Sangeet Corner',W/2,hy);ctx.shadowBlur=0;
+    ctx.fillStyle=C.pink;ctx.font='600 36px Mukta, sans-serif';ctx.fillText('पुराने गाने · Old is gold radio',W/2,hy+56);ctx.textAlign='left'}
+
+  /* card */
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.5)';ctx.shadowBlur=40;ctx.shadowOffsetY=14;
+  rr(ctx,cx,cy,cw,ch,26);const cg=ctx.createLinearGradient(0,cy,0,cy+ch);cg.addColorStop(0,C.cream);cg.addColorStop(1,C.cream2);ctx.fillStyle=cg;ctx.fill();ctx.restore();
+  ctx.save();rr(ctx,cx+5,cy+5,cw-10,ch-10,22);ctx.lineWidth=7;ctx.strokeStyle=C.edge;ctx.stroke();ctx.restore();
+  ctx.save();ctx.setLineDash([14,10]);ctx.strokeStyle='rgba(62,29,13,.38)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx+26,cy+ruleY);ctx.lineTo(cx+cw-26,cy+ruleY);ctx.stroke();ctx.restore();
+  ctx.textBaseline='alphabetic';
+  for(const p of parts){const y=cy+p.y;
+    if(p.kind==='lab'){ctx.fillStyle=C.wood;ctx.font=`800 ${p.size}px Mukta, sans-serif`;try{ctx.letterSpacing=ls+'px'}catch(e){};ctx.fillText(p.text,cx+padX,y);try{ctx.letterSpacing='0px'}catch(e){}}
+    else if(p.kind==='title'){ctx.fillStyle=C.ink;ctx.font=`${p.size}px "Yatra One", serif`;ctx.fillText(p.text,cx+padX,y)}
+    else if(p.kind==='meta'){ctx.fillStyle=C.ink;ctx.font='800 38px Mukta, sans-serif';ctx.fillText(p.text,cx+padX,y)}
+    else{ctx.fillStyle=C.soft;ctx.font='italic 400 34px Mukta, sans-serif';ctx.fillText(p.text,cx+padX,y)}}
+  /* cassette window with two reels */
+  const wy=cy+reelY,ww=360,wx=cx+padX;
+  ctx.save();rr(ctx,wx,wy-52,ww,104,52);ctx.fillStyle='rgba(62,29,13,.16)';ctx.fill();ctx.lineWidth=3;ctx.strokeStyle='rgba(62,29,13,.5)';ctx.stroke();
+  ctx.fillStyle='#6e3a1f';ctx.fillRect(wx+90,wy+26,ww-180,8);ctx.restore();
+  const a=(hash(d)%60)/10;reel(ctx,wx+70,wy,40,a);reel(ctx,wx+ww-70,wy,40,a+.5);
+  const hi=(SG[t.si]||{}).hi;
+  ctx.textAlign='right';
+  if(hi){ctx.fillStyle=C.wood;ctx.font='600 40px Mukta, sans-serif';const hw=ctx.measureText(hi).width;if(hw<cw-padX*2-ww-30)ctx.fillText(hi,cx+cw-padX,wy-4)}
+  ctx.fillStyle='rgba(62,29,13,.6)';ctx.font='800 24px Mukta, sans-serif';try{ctx.letterSpacing='3px'}catch(e){}
+  ctx.fillText('SIDE A · C-60',cx+cw-padX,wy+38);try{ctx.letterSpacing='0px'}catch(e){}
+
+  /* footer */
+  ctx.textAlign='center';ctx.fillStyle=C.cream;ctx.font='600 34px Mukta, sans-serif';
+  const fy=story?H-120:H-48;
+  ctx.fillText('Sangeet Corner · sangeet-corner.netlify.app',W/2,fy);
+  if(story){ctx.fillStyle=C.gold;ctx.font='800 36px Mukta, sans-serif';ctx.fillText('Link in bio · roz ek naya purana gaana',W/2,fy-70)}
+  ctx.textAlign='left';
+}
+
+/* ---------- UI ---------- */
+function show(){
+  cur=pickFor(day);
+  if(!cur){status('No song found for '+day);return}
+  const cv=$('cv');draw(cv,cur,day,fmt);cv.className=fmt;
+  cv.setAttribute('aria-label',`Post preview: ${cur.t}, ${cur.singer}`);
+  $('cap').value=caption(cur,day);
+  status(`${dateLabel(day,{weekday:'long',day:'numeric',month:'long',year:'numeric'})}: ${cur.t} · ${cur.singer}`);
+  $('dl').disabled=$('copy').disabled=false;
+  week();
+}
+function week(){
+  const box=$('week');box.textContent='';
+  const start=window.SC_SOTD.ymd(new Date());
+  for(let n=0;n<7;n++){const d=addDays(start,n),t=pickFor(d);if(!t)continue;
+    const b=document.createElement('button');b.type='button';b.className='ig-th';b.dataset.day=d;
+    if(d===day)b.setAttribute('aria-current','true');
+    const big=document.createElement('canvas');draw(big,t,d,fmt);
+    const th=document.createElement('canvas');th.width=240;th.height=Math.round(240*FMT[fmt]/W);
+    th.getContext('2d').drawImage(big,0,0,th.width,th.height);
+    const lb=document.createElement('b');lb.textContent=dateLabel(d,{weekday:'short',day:'numeric',month:'short'});
+    const nm=document.createElement('span');nm.textContent=t.t;
+    b.append(th,lb,nm);b.setAttribute('aria-label',`${lb.textContent}: ${t.t}`);
+    b.addEventListener('click',()=>{day=d;$('day').value=d;show()});
+    box.append(b)}
+}
+function setFmt(f){fmt=f;$('fSquare').setAttribute('aria-pressed',f==='square');$('fStory').setAttribute('aria-pressed',f==='story');if(day)show()}
+$('fSquare').addEventListener('click',()=>setFmt('square'));
+$('fStory').addEventListener('click',()=>setFmt('story'));
+$('day').addEventListener('change',()=>{if(/^\d{4}-\d\d-\d\d$/.test($('day').value)){day=$('day').value;show()}});
+$('today').addEventListener('click',()=>{day=window.SC_SOTD.ymd(new Date());$('day').value=day;show()});
+$('dl').addEventListener('click',()=>{
+  $('cv').toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download=`sangeet-corner-${day}-${fmt}.png`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')});
+$('copy').addEventListener('click',async()=>{
+  const txt=$('cap').value,done=()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy caption',1500)};
+  try{await navigator.clipboard.writeText(txt);done()}
+  catch(e){const ta=$('cap');ta.focus();ta.select();try{if(document.execCommand('copy'))done()}catch(err){}}});
+
+const fontsReady=()=>Promise.race([
+  Promise.all(['48px "Yatra One"','800 32px Mukta','600 32px Mukta','italic 400 32px Mukta','600 32px Mukta'].map(f=>document.fonts.load(f,'Aaj पुराने').catch(()=>{}))).then(()=>document.fonts.ready),
+  new Promise(r=>setTimeout(r,4000))]);
+
+Promise.all([loadData(),fontsReady()]).then(()=>{
+  day=window.SC_SOTD.ymd(new Date());$('day').value=day;show();
+}).catch(e=>status('Could not load data: '+e.message+(location.protocol==='file:'?' (open this page through a web server, not as a file)':'')));
+})();
+</script>
+</body>
+</html>

@@ -5,8 +5,7 @@
    with SC.add before this file runs. If that song has the same singer as
    yesterday's base pick, the next song with a different singer is used. */
 (()=>{try{
- const SC=window.SC;if(!SC||!SC.ALL||!SC.$)return;
- const box=SC.$('sotd');if(!box)return;
+ const SC=window.SC;
  const TZ='Europe/Paris';
 
  /* one-line notes, own words, keyed by YouTube id */
@@ -49,13 +48,20 @@
  function ymd(d){try{const p=new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d),g=k=>p.find(x=>x.type===k).value;return g('year')+'-'+g('month')+'-'+g('day')}
   catch(e){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}}
  const hash=s=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
- const pool=()=>SC.ALL.filter(t=>!t.jb&&t.id);
+ const pool=all=>(all||(SC&&SC.ALL)||[]).filter(t=>!t.jb&&t.id);
  const base=(list,day)=>hash(day)%list.length;
- function pick(now){const list=pool();if(!list.length)return null;
-  const today=ymd(now),yest=ymd(new Date(now.getTime()-864e5));
+ function pickDays(list,today,yest){if(!list.length)return null;
   let k=base(list,today);const ys=list[base(list,yest)].singer;
   for(let n=0;n<list.length&&list[k].singer===ys;n++)k=(k+1)%list.length;
   return list[k]}
+ function pick(now){return pickDays(pool(),ymd(now),ymd(new Date(now.getTime()-864e5)))}
+ /* for standalone pages (insta.html): pick('YYYY-MM-DD'[, items]) uses the calendar day before as "yesterday" */
+ window.SC_SOTD={notes:NOTES,note,ymd,pool,
+  pick(day,all){const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(String(day||''));if(!m)return null;
+   const y=new Date(Date.UTC(+m[1],+m[2]-1,+m[3]-1)),yd=y.getUTCFullYear()+'-'+pad(y.getUTCMonth()+1)+'-'+pad(y.getUTCDate());
+   return pickDays(pool(all),m[0],yd)}};
+ if(!SC||!SC.ALL||!SC.$)return;
+ const box=SC.$('sotd');if(!box)return;
  const slug=t=>{const g=SC.SG&&SC.SG[t.si];return g&&g.slug?g.slug:String(t.singer||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')};
  function label(now){try{return now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long',timeZone:TZ})}catch(e){return now.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'})}}
 
