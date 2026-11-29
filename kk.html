@@ -8,6 +8,12 @@
 <meta property="og:title" content="The story of KK · Sangeet Corner">
 <meta property="og:description" content="From thousands of ad jingles to the voice of a generation’s friendships and heartbreaks. Ten songs to start with.">
 <meta property="og:type" content="article">
+<meta property="og:image" content="https://sangeet-corner.netlify.app/og/kk.png">
+<meta property="og:url" content="https://sangeet-corner.netlify.app/kk.html">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://sangeet-corner.netlify.app/kk.html">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#24090f">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Yatra+One&family=Mukta:wght@400;600;800&display=swap" rel="stylesheet">
@@ -72,6 +78,15 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
 .reel{transform-box:fill-box;transform-origin:center;animation:spin 6s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.reel{animation:none}}
+/* more-stories + support (og-agent) */
+#support:empty{display:none}
+.more h2{font-family:"Yatra One",serif;font-weight:400;font-size:clamp(24px,3vw,32px);margin:0 0 14px}
+.more-row{display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none}
+.more-row a{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:8px 18px;border-radius:12px;background:linear-gradient(#f7e8c6,#e9d3a2);box-shadow:inset 0 0 0 3px #3e1d0d;color:#3a1608;font-weight:800;text-decoration:none;max-width:100%}
+.more-row a::before{content:"";flex:none;width:22px;height:12px;border-radius:6px;background:radial-gradient(circle at 5px 6px,#f7e8c6 2px,transparent 3px),radial-gradient(circle at 17px 6px,#f7e8c6 2px,transparent 3px),#3a1608}
+.more-row a:hover{background:linear-gradient(#ffb627,#f0a015)}
+.more-row a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (max-width:480px){.more-row li{flex:1 1 100%}.more-row a{width:100%}}
 </style>
 </head>
 <body>
@@ -170,6 +185,12 @@ footer{padding:20px max(5vw,16px) 32px;color:var(--soft);font-size:14px;backgrou
   <div class="wrap"><h2>Tune in to KK</h2><a class="pill" href="index.html#kk">▶ Open the radio</a></div>
 </section>
 
+<section class="band more" style="padding-top:0" aria-label="More stories">
+  <div class="wrap"><h2>More stories</h2><ul class="more-row"><li><a href="sunidhi-chauhan.html">Sunidhi Chauhan</a></li><li><a href="shaan.html">Shaan</a></li><li><a href="arijit-singh.html">Arijit Singh</a></li></ul></div>
+</section>
+
+<section class="band" id="support"></section>
+
 <section class="band">
   <div class="wrap src">
     <b>Sources</b>
@@ -189,5 +210,6 @@ const T=['Tadap Tadap Ke Is Dil Se','Pal','Yaaron','Aankhon Mein Teri','Tu Jo Mi
 document.getElementById('tracks').innerHTML=T.map((t,i)=>`<text x="166" y="${122+i*24}">${i+1}. ${t}</text>`).join('');
 }
 </script>
+<script src="features/support.js"></script>
 </body>
 </html>
