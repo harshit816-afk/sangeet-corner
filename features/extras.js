@@ -3,7 +3,6 @@
    2 cassette    - on a song change a cassette flies out of the radio and a new one spins in with the singer's name
    3 fan         - a ceiling fan with a ribbon spins faster while music plays; two posters sway
    4 petals      - saving a song to My mixtape showers marigold petals and pops the heart
-   5 slips       - a clothesline of paper slips drifts across the sky: today's birthdays, song of the day
    6 puddles     - in Rain mood, puddles reflect the shop lights and ripple
    7 festivals   - Diwali (rangoli, lanterns, fireworks), Holi (colour puffs), Eid (crescent, lanterns), by date
    8 jukebox     - after midnight a jukebox glows by the shelves; tap it for a random late-night song
@@ -155,33 +154,6 @@ const css=document.createElement('style');css.textContent=`
  new MutationObserver(()=>{if(btn.getAttribute('aria-pressed')==='true'){btn.classList.remove('scPop');void btn.offsetWidth;btn.classList.add('scPop');shower()}})
   .observe(btn,{attributes:true,attributeFilter:['aria-pressed']});
  window.SC_X_PETALS=shower;
-})();
-
-/* ================= 5 clothesline of paper slips ================= */
-(function(){
- const pad=n=>String(n).padStart(2,'0'),d=new Date(),md=pad(d.getMonth()+1)+'-'+pad(d.getDate());
- let row=null,span=1,off=0,last=0,extra=[];
- function build(){
- const S=[...extra];
- (window.SC_ONTHISDAY||[]).filter(e=>e.md===md).slice(0,3).forEach(e=>{
-  const nm=e.singer?e.singer.split(' ')[0]:'';S.push(e.kind==='born'&&nm?`🎂 ${nm} ka janamdin`:e.kind==='died'&&nm?`🕯 ${nm} ko yaad karte hain`:`📅 Aaj ke din · ${e.year}`)});
- try{const p=window.SC_SOTD&&SC_SOTD.pick(SC_SOTD.ymd(d));if(p)S.push(`★ Aaj ka gaana: ${p.t}`)}catch(e){}
- S.push('☔ Raat ko Rain mood try karo','📻 Farmaish? Tap a singer','☕ Designed by Papa Chole','♥ Save gaane to My mixtape');
- const cut=s=>s.length>26?s.slice(0,25)+'…':s;
- let x=0;const cols=['#fff6d8','#ffe2b0','#ffd6ea','#e2f5d0'];
- const items=S.map((s,i)=>{s=cut(s);const w=Math.max(90,s.length*6.4+18),rot=(i%2?3:-3),fest=i<extra.length;
-  const out=`<g transform="translate(${x} 0) rotate(${rot} ${w/2} 0)"><rect x="0" y="2" width="${w}" height="24" rx="2" fill="${fest?'#ffb627':cols[i%4]}" stroke="#3a1608" stroke-opacity=".25"/>
-   <rect x="${w/2-4}" y="-3" width="8" height="10" rx="1.5" fill="#c9a227"/><text x="${w/2}" y="18" text-anchor="middle" font-size="11.5" font-family="system-ui,sans-serif" font-weight="700" fill="#3a1608">${esc(s)}</text></g>`;
-  x+=w+38;return out}).join('');
- span=x;
- g.innerHTML=`<path d="M-3000 34 H4200" stroke="#ffe2b0" stroke-opacity=".35" stroke-width="1.2"/>
-  <g transform="translate(0 30)"><g id="scSlips">${items}<g transform="translate(${span} 0)">${items}</g><g transform="translate(${span*2} 0)">${items}</g></g></g>`;
- row=g.querySelector('#scSlips');if(RM)row.setAttribute('transform','translate(120 0)')}
- const g=mk('','scLine');svg.querySelector('rect[fill="url(#sky)"]').after(g);build();
- window.SC_X_SLIPS=e=>{extra=e||[];build()};
- if(RM)return;
- (function step(t){if(!last)last=t;off-=(Math.min(64,t-last))*.025;last=t;if(off<-span)off+=span;
-  row.setAttribute('transform',`translate(${(off-200).toFixed(1)} 0)`);requestAnimationFrame(step)})(0);
 })();
 
 /* ================= 6 rain puddles ================= */
